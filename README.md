@@ -293,6 +293,37 @@ docs/                 ADMIN_GUIDE.md, TEST_CHECKLIST.md, 3D_ASSETS.md
 tests/smoke.ts        automated end-to-end smoke test
 ```
 
+## 8b. Browser games (Game Play section)
+
+The site has a **Game Play** page at `/games` and a Game Play section on the home page. It shows two original 3D games that run in the browser:
+
+| Game | Page | Modes |
+| --- | --- | --- |
+| NEON RUSH (future city racer) | `/games/neon-rush` | Solo, 2 players on one screen, online race (2–4) |
+| INDIAN FIRE (island shooter) | `/games/indian-fire` | Solo against bots, 2 players on one screen, online deathmatch (2–8) |
+
+- **The games** are static files in `public/games/<slug>/index.html`, with shared files in `public/games/lib/`: three.js r128 (MIT), Google Fonts files under the SIL Open Font License (see `OFL.txt`) and `netplay.js` (the online lobby). They load nothing from other sites.
+- **Security headers:** the middleware skips `/games/*`. Instead, `next.config.ts` gives those pages a fixed Content-Security-Policy that allows only this site, plus `wss:` for online play.
+- **Online play** uses the small WebSocket server in `game-server/` (Node + `ws`). It keeps rooms in memory only: no database, no accounts, no files. Players share a five-letter room code or an invite link (`/games/neon-rush?room=ABCDE`).
+
+### Running it
+
+```bash
+cd game-server && npm ci && npm start        # listens on :8090
+npm run dev                                  # the site; on localhost:3000 the games connect to ws://localhost:8090
+cd game-server && npm test                   # server tests
+```
+
+**On the VPS (Docker):** `docker compose up -d --build` starts the `game` service as well. Caddy sends `/game-ws` to it, and everything else to the app. Only pages from `APP_URL` may connect; set `GAME_ALLOWED_ORIGINS` to allow more origins.
+
+**On Vercel:** solo and same-screen play work there, but online play does not, because Vercel cannot host the WebSocket server. Run `game-server/` on any VPS, then add `<meta name="game-server" content="wss://your-host/game-ws">` to the two game pages.
+
+### Cheating limits (read before running tournaments)
+
+The server decides the things that matter. It checks room membership, who is host, when a match starts, finish order, health, eliminations and match end. It also rejects finishes that are too early, shots outside the fire rate or range, and hits on dead players. It caps message size and rate, connections per IP and the number of rooms, and refuses other origins.
+
+Movement is still **reported by the clients**, and so is whether a shot hit (the server only checks the hit is plausible). A modified browser can therefore drive faster or aim better than a real player. That is fine for casual games with friends. Before running anything competitive, move the movement simulation and hit-scan onto the server. The games have no prizes, purchases, betting or ads.
+
 ## 9. Known limitations / next steps
 
 - **Logo files**: the crest is drawn in code (`src/components/site/Logo.tsx`, `public/icon.svg`). When the official SVG/PNG logo files arrive, upload them in Admin → Media library and set *Logo* in Site settings, or replace those two files.

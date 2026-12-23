@@ -47,6 +47,20 @@ services:
     depends_on:
       db: { condition: service_healthy }
 
+  # Multiplayer server for the browser games' online rooms (public/games). Caddy routes /game-ws to it.
+  # It keeps rooms in memory only: no database, no files, no accounts.
+  game:
+    build: ./game-server
+    restart: unless-stopped
+    environment:
+      PORT: "8090"
+      # Only pages from these origins may connect (comma-separated). Defaults to APP_URL.
+      ALLOWED_ORIGINS: ${GAME_ALLOWED_ORIGINS:-${APP_URL:-}}
+      MAX_ROOMS: ${GAME_MAX_ROOMS:-500}
+      MAX_CONNECTIONS_PER_IP: ${GAME_MAX_CONNECTIONS_PER_IP:-12}
+    ports:
+      - "127.0.0.1:${GAME_PORT:-8090}:8090"
+
   # Calls the app's scheduled jobs: reminders every 15 min, encrypted app backup daily at 02:30 IST (21:00 UTC).
   scheduler:
     image: alpine:3.20

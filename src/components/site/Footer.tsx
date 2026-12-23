@@ -84,7 +84,7 @@ export function Footer({ settings, services }: { settings: SiteSettings; service
           <div>
             <h3 className="font-display text-sm tracking-[0.15em] text-ivory">Company</h3>
             <ul className="mt-4 space-y-1 text-sm [&_a]:inline-block [&_a]:py-1.5 [&_button]:py-1.5">
-              {[["/about", "About"], ["/products/ns-exchange", "NS Exchange"], ["/portfolio", "Work"], ["/process", "Our Process"], ["/careers", "Careers"], ["/blog", "Insights"], ["/contact", "Contact"], ["/get-a-quote", "Start a Project"]].map(([h, l]) => (
+              {[["/about", "About"], ["/products/ns-exchange", "NS Exchange"], ["/portfolio", "Work"], ["/games", "Games"], ["/process", "Our Process"], ["/careers", "Careers"], ["/blog", "Insights"], ["/contact", "Contact"], ["/get-a-quote", "Start a Project"]].map(([h, l]) => (
                 <li key={h}><Link href={h} className="hover:text-gold">{l}</Link></li>
               ))}
               <li><a href="https://nsexchange.com" target="_blank" rel="noopener" className="inline-flex items-center gap-1 hover:text-gold">nsexchange.com <ArrowUpRight className="h-3.5 w-3.5" aria-hidden /></a></li>

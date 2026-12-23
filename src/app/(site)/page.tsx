@@ -8,6 +8,7 @@ import { Magnetic } from "@/components/experience/Magnetic";
 import { GoldRule, SplitText } from "@/components/experience/SplitText";
 import { TiltCard } from "@/components/experience/TiltCard";
 import { CtaBanner } from "@/components/site/CtaBanner";
+import { GamesGrid } from "@/components/site/GamesShowcase";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { HeroVisual } from "@/components/site/home/HeroVisual";
 import { PinnedScene } from "@/components/site/home/PinnedScene";
@@ -165,6 +166,19 @@ export default async function HomePage() {
             />
           </div>
         </PinnedScene>
+      </section>
+
+      <GoldRule />
+
+      {/* 3b. Game Play: our browser games, playable alone, on one screen with a friend, or online */}
+      <section className="section relative" aria-labelledby="games-heading">
+        <div className="container-x">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <SectionHeading id="games-heading" eyebrow="Game Play" title="Play our games with friends" intro="Two original 3D games that run in your browser. Race or fight alone, split one screen with a friend, or invite friends online with a room code." />
+            <Link data-reveal href="/games" className="btn-ghost-light self-start lg:self-auto">All games <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          </div>
+          <div className="mt-12"><GamesGrid /></div>
+        </div>
       </section>
 
       <GoldRule />
