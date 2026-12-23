@@ -14,7 +14,13 @@ www.{$DOMAIN} {
 	request_body {
 		max_size 12MB
 	}
-	reverse_proxy app:3000
+	# Online play in the browser games (WebSocket). Everything else goes to the Next.js app.
+	handle /game-ws* {
+		reverse_proxy game:8090
+	}
+	handle {
+		reverse_proxy app:3000
+	}
 	log {
 		output stdout
 		format console

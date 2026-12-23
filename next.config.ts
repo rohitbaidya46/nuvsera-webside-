@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const GAME_SLUGS = ["neon-rush", "indian-fire"];
+
 const nextConfig: NextConfig = {
   // NEXT_OUTPUT=standalone is set by the Dockerfile; Vercel uses its own output.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
@@ -11,9 +13,39 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/admin/**": ["./node_modules/generator-function/**/*", "./node_modules/async-function/**/*"],
   },
+  // The browser games are static pages in public/games/<slug>/index.html; serve them at /games/<slug>.
+  async rewrites() {
+    return GAME_SLUGS.map((slug) => ({ source: `/games/${slug}`, destination: `/games/${slug}/index.html` }));
+  },
   async headers() {
     // CSP and the main security headers are set per request in src/middleware.ts.
+    // The game pages under /games/<slug> skip the middleware (they are static files with inline scripts),
+    // so they get their own fixed policy here. Online play connects back to this host at /game-ws.
+    const isDev = process.env.NODE_ENV !== "production";
+    const gameCsp = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "font-src 'self'",
+      `connect-src 'self' wss:${isDev ? " ws:" : ""}`,
+      "frame-ancestors 'self'",
+      "form-action 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+    ].join("; ");
     return [
+      {
+        source: "/games/:path+",
+        headers: [
+          { key: "Content-Security-Policy", value: gameCsp },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), gamepad=(self), fullscreen=(self)" },
+          ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]),
+        ],
+      },
       {
         source: "/media/:path*",
         headers: [

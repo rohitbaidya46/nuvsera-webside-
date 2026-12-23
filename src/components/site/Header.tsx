@@ -101,6 +101,7 @@ export function Header({ services, phone, logoUrl }: { services: NavService[]; p
           </Dropdown>
           <Link href="/products/ns-exchange" className={linkCls("/products")}>NS Exchange</Link>
           <Link href="/portfolio" className={linkCls("/portfolio")}>Work</Link>
+          <Link href="/games" className={linkCls("/games")}>Games</Link>
           <Dropdown label="Company" active={COMPANY.some((c) => pathname.startsWith(c.href))}>
             <ul className="w-56 rounded-2xl border border-gold/20 bg-navy-800/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-xl">
               {COMPANY.map((c) => (
@@ -148,7 +149,7 @@ export function Header({ services, phone, logoUrl }: { services: NavService[]; p
           </ul>
           <hr className="my-4 border-gold/15" />
           <ul className="grid gap-1">
-            {[{ href: "/products/ns-exchange", label: "NS Exchange" }, { href: "/portfolio", label: "Work" }, ...COMPANY, { href: "/contact", label: "Contact" }].map((l) => (
+            {[{ href: "/products/ns-exchange", label: "NS Exchange" }, { href: "/portfolio", label: "Work" }, { href: "/games", label: "Games" }, ...COMPANY, { href: "/contact", label: "Contact" }].map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="block rounded-lg px-2 py-2.5 font-display text-lg tracking-[0.08em] text-ivory hover:bg-white/[0.04]">{l.label}</Link>
               </li>

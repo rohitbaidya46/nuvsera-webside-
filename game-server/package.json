@@ -1,0 +1,16 @@
+{
+  "name": "nuvsera-game-server",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Realtime rooms for the NEON RUSH and Indian Fire browser games",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "ws": "8.23.2"
+  }
+}
