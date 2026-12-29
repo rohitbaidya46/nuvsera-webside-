@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { GAME_CATEGORIES, type GameCardData } from "./catalog";
+import { editDistance, prepare, searchGames, tokens, type SearchEntry, type SearchResult } from "./search";
 
 // Database reads for the Nuvsera Games portal. Results are cached for 5 minutes (tag "games");
 // the admin and the feed importer call revalidateTag("games") after changing games.
@@ -224,4 +225,54 @@ export async function getGamePage(slug: string): Promise<GamePageData | null> {
     console.error("[games] game query failed", e);
     return null;
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Search. The list of searchable games is small (a few hundred bytes per game), so it is loaded
+// once, kept in this server process's memory for 2 minutes, and searched there with typo tolerance.
+
+type Prepared = ReturnType<typeof prepare>;
+let searchMemo: { at: number; samples: boolean; index: Prepared; popular: GameCardData[] } | null = null;
+
+async function loadSearchIndex() {
+  const rows = await prisma.game.findMany({
+    where: visible(),
+    orderBy: { playCount: "desc" },
+    take: 10000,
+    select: {
+      ...cardSelect, tags: true, developer: true, releasedAt: true, createdAt: true,
+      categories: { select: { category: { select: { name: true } } } },
+    },
+  });
+  const entries: SearchEntry[] = rows.map((g) => ({
+    ...toCard(g),
+    description: "", // not shown on cards; keeps the index small
+    terms: [...g.categories.map((c) => c.category.name), ...g.tags, g.developer ?? ""].join(" "),
+    releasedAt: (g.releasedAt ?? g.createdAt).getTime(),
+  }));
+  return { index: prepare(entries), popular: entries.slice(0, 12).map(({ terms: _t, releasedAt: _r, ...card }) => card) };
+}
+
+/** Searches published games. `popular` is for the "nothing found" state. */
+export async function findGames(query: string, limit = 48): Promise<SearchResult & { popular: GameCardData[] }> {
+  try {
+    const samples = showSamples();
+    if (!searchMemo || searchMemo.samples !== samples || Date.now() - searchMemo.at > 120_000) {
+      searchMemo = { at: Date.now(), samples, ...(await loadSearchIndex()) };
+    }
+    return { ...searchGames(searchMemo.index, query, limit), popular: searchMemo.popular };
+  } catch (e) {
+    console.error("[games] search failed", e);
+    return { games: [], total: 0, popular: [] };
+  }
+}
+
+/** Categories whose name matches the query, shown as shortcuts above the results. */
+export function matchingCategories(query: string) {
+  const q = tokens(query).join(" ");
+  if (q.length < 2) return [];
+  return GAME_CATEGORIES.filter((c) => {
+    const n = tokens(c.name).join(" ");
+    return n.startsWith(q) || q.startsWith(n) || (q.length >= 4 && editDistance(q, n, 1) <= 1);
+  }).map(({ slug, name, icon }) => ({ slug, name, icon }));
 }

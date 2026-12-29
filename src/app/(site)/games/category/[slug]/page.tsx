@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { CategoryChips } from "@/components/games/CategoryChips";
 import { GameRow } from "@/components/games/GameRow";
+import { GameSearchBox } from "@/components/games/GameSearchBox";
 import { CategoryIcon } from "@/components/games/icons";
 import { GAMES_BRAND, categoryHref } from "@/lib/games/catalog";
 import { getCategoryPage, type CategorySort } from "@/lib/games/queries";
@@ -33,13 +34,16 @@ export default async function GameCategoryPage({ params, searchParams }: Props) 
 
   return (
     <div className="container-x pt-20 pb-20 sm:pt-28 lg:pt-32">
-      <nav aria-label="Breadcrumb" className="mb-5 text-xs tracking-[0.14em] text-muted uppercase">
+      <div className="mb-6 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <nav aria-label="Breadcrumb" className="text-xs tracking-[0.14em] text-muted uppercase">
         <ol className="flex items-center gap-1.5">
           <li><Link href="/games" className="hover:text-gold">{GAMES_BRAND}</Link></li>
           <li aria-hidden><ChevronRight className="h-3 w-3" /></li>
           <li aria-current="page" className="text-gold">{c.name}</li>
         </ol>
       </nav>
+        <GameSearchBox className="w-full sm:w-80" />
+      </div>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="flex items-center gap-3 font-display text-3xl tracking-[0.05em] text-ivory sm:text-4xl">

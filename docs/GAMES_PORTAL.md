@@ -14,7 +14,7 @@ We never copy, scrape, re-host or iframe games from other portals.
 | --- | --- | --- |
 | 1 | Project structure, database schema, games home page with sample data | **Done** |
 | 2 | Game page: player (iframe for network games, direct for originals), loading screen with pre-roll slot, Like / Dislike / Share / Report / Fullscreen, controls table, similar games, FAQ, JSON-LD `VideoGame`; play / vote / report APIs | Done |
-| 3 | Category pages with sort (basic version done), instant search with typo tolerance | Partly done |
+| 3 | Category pages with sort (done in step 1); search page with instant, typo-tolerant results and a search box on every portal page | Done |
 | 4 | Feed importer for the three networks + daily cron, play / vote / report APIs | To do |
 | 5 | Admin: import and approve games, featured / trending, categories and SEO, upload originals, stats, reports | To do |
 | 6 | Optional Google sign-in (favourites, history, achievements), AdSense slots with consent, light theme | To do |
@@ -148,3 +148,22 @@ GAMES_EMBED_HOSTS="https://<embed host from the network's docs>"
 ```
 
 Comma-separate several. It is read when the server starts, so no rebuild is needed.
+
+## Step 3: search
+
+- **Search box** (`src/components/games/GameSearchBox.tsx`) on the games home, category and game pages.
+  - Suggestions appear as you type: matching categories, up to 6 games, then "See all N results".
+  - Arrow keys move through them, Enter opens one (or the full results), Esc closes. Press `/` anywhere to jump to the box.
+  - It is an accessible combobox (screen readers hear the options and the result count). Without JavaScript it is a plain form.
+- **Search page** `/games/search?q=…` (`src/app/(site)/games/search/page.tsx`, `src/components/games/SearchResults.tsx`).
+  - Results update as you type, and the address keeps the query, so it can be shared.
+  - The first results come from the server, so it works without JavaScript too.
+  - Nothing found: a hint plus Popular games, and every page ends with Browse by category.
+  - Kept out of Google (`noindex, follow`), as search result pages should be.
+- **Matching** (`src/lib/games/search.ts`, plain functions with no database access):
+  - It searches titles, categories, tags and the developer, and every typed word must match.
+  - Typos: 1 allowed in 4–5 letter words, 2 in longer ones, including swapped letters (`indain` → INDIAN FIRE, `raceing` → racing).
+  - It also matches partly typed words (`neo`), missing spaces (`neonrush`), plurals, and a few synonyms (`two players` → 2 Player, `shooter` → shooting).
+  - Title matches rank first, then the most played games.
+- **API**: `GET /api/games/search?q=…&limit=…`. The list of games is loaded once and kept in the server's memory for 2 minutes, so each search costs no database query. A newly published game shows in search within 2 minutes. It is read-only, so it is not rate limited; responses may be cached for 60 s.
+- Not yet: the sitemap does not list the game and category pages. That comes with the SEO step.

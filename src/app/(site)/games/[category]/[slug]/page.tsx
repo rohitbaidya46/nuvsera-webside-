@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ChevronRight, Monitor, Smartphone } from "lucide-react";
 import { GameRow } from "@/components/games/GameRow";
+import { GameSearchBox } from "@/components/games/GameSearchBox";
 import { GameStage } from "@/components/games/GameStage";
 import { GameThumb } from "@/components/games/GameThumb";
 import { FaqList } from "@/components/site/FaqList";
@@ -94,7 +95,8 @@ export default async function GamePage({ params, searchParams }: Props) {
       <JsonLd data={videoGame} />
       <JsonLd data={breadcrumb} />
       <div className="container-x pt-20 pb-20 sm:pt-28 lg:pt-32">
-        <nav aria-label="Breadcrumb" className="mb-5 text-xs tracking-[0.14em] text-muted uppercase">
+        <div className="mb-6 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <nav aria-label="Breadcrumb" className="text-xs tracking-[0.14em] text-muted uppercase">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li><Link href="/games" className="hover:text-gold">{GAMES_BRAND}</Link></li>
             <li aria-hidden><ChevronRight className="h-3 w-3" /></li>
@@ -103,6 +105,8 @@ export default async function GamePage({ params, searchParams }: Props) {
             <li aria-current="page" className="text-gold">{g.title}</li>
           </ol>
         </nav>
+        <GameSearchBox className="w-full sm:w-80" />
+      </div>
 
         <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_17rem]">
           <div className="min-w-0">

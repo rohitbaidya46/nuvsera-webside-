@@ -1,6 +1,7 @@
 import { Gamepad2 } from "lucide-react";
 import { CategoryChips } from "@/components/games/CategoryChips";
 import { GameRow } from "@/components/games/GameRow";
+import { GameSearchBox } from "@/components/games/GameSearchBox";
 import { HeroCarousel } from "@/components/games/HeroCarousel";
 import { RecentlyPlayed } from "@/components/games/RecentlyPlayed";
 import { FaqList } from "@/components/site/FaqList";
@@ -41,14 +42,15 @@ export default async function GamesHomePage() {
     <>
       {listed.length > 0 && <JsonLd data={itemList} />}
       <div className="container-x pt-20 pb-20 sm:pt-28 lg:pt-32">
-        <header className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <header className="mb-6 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="eyebrow"><Gamepad2 className="h-4 w-4" aria-hidden /> {GAMES_BRAND}</p>
             <h1 className="mt-3 font-display text-3xl tracking-[0.05em] text-ivory sm:text-4xl">Free online games</h1>
+            <p className="mt-2 text-sm text-muted">
+              {home.total > 0 ? `${home.total} games · ` : ""}No download · No login · Phone, tablet and computer
+            </p>
           </div>
-          <p className="text-sm text-muted">
-            {home.total > 0 ? `${home.total} games · ` : ""}No download · No login · Phone, tablet and computer
-          </p>
+          <GameSearchBox className="w-full md:w-96" />
         </header>
 
         <HeroCarousel games={hero} />
