@@ -1,0 +1,114 @@
+// Seed data for the Nuvsera Games portal.
+// ORIGINALS are our own games and are seeded everywhere, production included.
+// SAMPLE_GAMES are made-up placeholders so the portal looks complete in local development. They have no
+// real game behind them, are seeded only with SEED_SAMPLE_GAMES=true, and the site only shows them when
+// GAMES_SHOW_SAMPLES=true. Real network games arrive through the feed importer.
+import type { ControlRow } from "../../src/lib/games/catalog";
+
+export type GameSeed = {
+  slug: string;
+  title: string;
+  description: string;
+  instructions?: string;
+  controls?: ControlRow[];
+  developer: string;
+  category: string; // primary category slug
+  categories: string[];
+  playUrl?: string;
+  thumbnailUrl?: string;
+  mobile: boolean;
+  orientation?: "ANY" | "LANDSCAPE" | "PORTRAIT";
+  featured?: boolean;
+  featuredRank?: number;
+  trending?: boolean;
+  tags?: string[];
+  releasedAt: string;
+  plays?: number;
+  likes?: number;
+  dislikes?: number;
+};
+
+export const ORIGINALS: GameSeed[] = [
+  {
+    slug: "neon-rush",
+    title: "NEON RUSH",
+    description:
+      "Race a sports car through a neon city of the future. Weave through traffic, grab coins, fire your nitro and switch between night, day and rain. Play alone, race a friend on a split screen, or race friends online with a room code.",
+    instructions: "Dodge the traffic and drive as far as you can. Coins add to your score; nitro gives a burst of speed. In 2-player and online races, the first to drive 3 km wins.",
+    controls: [
+      { keys: "W / Up", action: "Speed up" },
+      { keys: "S / Down", action: "Brake" },
+      { keys: "A / D or Left / Right", action: "Change lane" },
+      { keys: "Space / Shift", action: "Nitro" },
+      { keys: "P / Esc", action: "Pause" },
+    ],
+    developer: "Nuvsera Technology",
+    category: "racing",
+    categories: ["racing", "car", "3d", "2-player", "multiplayer"],
+    playUrl: "/games/neon-rush",
+    thumbnailUrl: "/images/games/neon-rush.jpg",
+    mobile: true,
+    orientation: "LANDSCAPE",
+    featured: true,
+    featuredRank: 1,
+    trending: true,
+    tags: ["neon", "future", "split screen", "online"],
+    releasedAt: "2026-12-23",
+  },
+  {
+    slug: "indian-fire",
+    title: "INDIAN FIRE",
+    description:
+      "A third-person shooter on a sunset island with houses, watchtowers and exploding barrels. Fight bots that fire back, battle a friend on a split screen, or join an online deathmatch for up to 8 players.",
+    instructions: "Eliminate opponents and stay alive. Headshots do double damage, red barrels explode, and your health comes back when you stay out of fire.",
+    controls: [
+      { keys: "W A S D", action: "Move" },
+      { keys: "Mouse", action: "Look around" },
+      { keys: "Left mouse", action: "Fire" },
+      { keys: "Right mouse", action: "Aim" },
+      { keys: "Shift", action: "Sprint" },
+      { keys: "Space", action: "Jump" },
+      { keys: "C / Z", action: "Crouch / prone" },
+      { keys: "R", action: "Reload" },
+    ],
+    developer: "Nuvsera Technology",
+    category: "shooting",
+    categories: ["shooting", "action", "3d", "2-player", "multiplayer"],
+    playUrl: "/games/indian-fire",
+    thumbnailUrl: "/images/games/indian-fire.jpg",
+    mobile: true,
+    orientation: "LANDSCAPE",
+    featured: true,
+    featuredRank: 2,
+    tags: ["island", "third person", "split screen", "online"],
+    releasedAt: "2026-12-23",
+  },
+];
+
+/** Placeholder entries (invented titles, no real game). Local development only. */
+const s = (slug: string, title: string, category: string, categories: string[], description: string, extra: Partial<GameSeed> = {}): GameSeed => ({
+  slug, title, category, categories: [category, ...categories], description, developer: "Sample Studio", mobile: true, releasedAt: "2026-10-01", ...extra,
+});
+
+export const SAMPLE_GAMES: GameSeed[] = [
+  s("orbit-drift", "Orbit Drift", "racing", ["3d", "car"], "Drift around tight orbital tracks and chain boosts.", { featured: true, featuredRank: 3, plays: 182000, likes: 940, dislikes: 61, releasedAt: "2026-12-20" }),
+  s("tile-tumble", "Tile Tumble", "puzzle", ["casual", "kids"], "Slide and stack falling tiles to clear the board.", { featured: true, featuredRank: 4, plays: 254000, likes: 1820, dislikes: 140 }),
+  s("rooftop-runner", "Rooftop Runner", "adventure", ["action"], "Sprint, slide and leap across city rooftops.", { trending: true, plays: 98000, likes: 512, dislikes: 44, releasedAt: "2026-12-18" }),
+  s("pixel-pitch", "Pixel Pitch", "sports", ["2-player", "casual"], "Quick five-a-side football with chunky pixel players.", { plays: 141000, likes: 803, dislikes: 90 }),
+  s("castle-cards", "Castle Cards", "strategy", ["casual"], "Build your deck and defend three castle towers.", { plays: 67000, likes: 401, dislikes: 52, releasedAt: "2026-12-12" }),
+  s("blob-bash-io", "Blob Bash.io", "io", ["multiplayer", "casual"], "Grow your blob, dodge bigger ones and top the board.", { trending: true, plays: 312000, likes: 2210, dislikes: 380 }),
+  s("garden-match", "Garden Match", "puzzle", ["kids", "casual"], "Match three flowers to grow a tiny garden.", { plays: 205000, likes: 1504, dislikes: 98 }),
+  s("canyon-cruiser", "Canyon Cruiser", "car", ["racing", "3d"], "Steer an off-road buggy down a red-rock canyon.", { plays: 76000, likes: 377, dislikes: 40, releasedAt: "2026-12-22" }),
+  s("laser-lane", "Laser Lane", "shooting", ["action", "3d"], "Hold the lane against waves of target drones.", { plays: 88000, likes: 455, dislikes: 70 }),
+  s("bubble-chef", "Bubble Chef", "casual", ["kids"], "Pop bubbles to collect ingredients and cook.", { plays: 59000, likes: 330, dislikes: 21, releasedAt: "2026-12-15" }),
+  s("cricket-clash", "Cricket Clash", "sports", ["2-player"], "Bat and bowl in quick six-ball overs.", { trending: true, plays: 167000, likes: 1130, dislikes: 102 }),
+  s("dungeon-dash", "Dungeon Dash", "adventure", ["action"], "Dash through rooms of traps to find the exit key.", { plays: 112000, likes: 690, dislikes: 77 }),
+  s("tank-tactics", "Tank Tactics", "strategy", ["2-player", "shooting"], "Turn-based tank duels on destructible hills.", { plays: 93000, likes: 610, dislikes: 59, releasedAt: "2026-12-19" }),
+  s("snake-garden-io", "Snake Garden.io", "io", ["multiplayer"], "Slither, collect and grow the longest snake.", { plays: 276000, likes: 1702, dislikes: 260 }),
+  s("parking-pro", "Parking Pro", "car", ["puzzle"], "Park in tight spots without a scratch.", { plays: 134000, likes: 721, dislikes: 98 }),
+  s("star-defender", "Star Defender", "shooting", ["action"], "Protect the space station from meteor swarms.", { plays: 71000, likes: 402, dislikes: 49, releasedAt: "2026-12-21" }),
+  s("word-wheel", "Word Wheel", "puzzle", ["casual"], "Spin letters to find every hidden word.", { plays: 48000, likes: 299, dislikes: 18 }),
+  s("hoop-flick", "Hoop Flick", "sports", ["casual", "kids"], "Flick the ball through moving hoops.", { plays: 102000, likes: 655, dislikes: 61 }),
+  s("monster-mart", "Monster Mart", "casual", ["kids"], "Run a corner shop for friendly monsters.", { plays: 39000, likes: 240, dislikes: 12, releasedAt: "2026-12-24" }),
+  s("sky-hopper", "Sky Hopper", "adventure", ["casual", "kids"], "Hop between floating islands and collect stars.", { plays: 87000, likes: 520, dislikes: 33 }),
+];

@@ -10,6 +10,15 @@ import { SESSION_COOKIE } from "./lib/session-cookie";
  */
 const PUBLIC_ADMIN = ["/admin/login", "/admin/forgot-password", "/admin/reset-password"];
 
+/** Embed hosts of the game networks we are approved for, from GAMES_EMBED_HOSTS (comma-separated https origins). */
+function gameEmbedHosts() {
+  return (process.env.GAMES_EMBED_HOSTS || "")
+    .split(",")
+    .map((h) => h.trim())
+    .filter((h) => /^https:\/\/(\*\.)?[a-z0-9.-]+\.[a-z]{2,}$/i.test(h))
+    .join(" ");
+}
+
 function buildCsp(nonce: string, isDev: boolean) {
   const google = "https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://googleads.g.doubleclick.net https://*.g.doubleclick.net https://www.google.com https://www.google.co.in https://www.googleadservices.com";
   const linkedin = "https://snap.licdn.com https://px.ads.linkedin.com https://*.linkedin.com";
@@ -23,7 +32,8 @@ function buildCsp(nonce: string, isDev: boolean) {
     `img-src 'self' data: blob: https:`,
     `font-src 'self' data:`,
     `connect-src 'self' ${google} ${linkedin} ${hcaptcha}${isDev ? " ws:" : ""}`,
-    `frame-src ${hcaptcha} https://td.doubleclick.net https://www.googletagmanager.com https://www.google.com`,
+    // 'self' lets the games portal show our own games; GAMES_EMBED_HOSTS adds the approved game networks' embed hosts.
+    `frame-src 'self' ${gameEmbedHosts()} ${hcaptcha} https://td.doubleclick.net https://www.googletagmanager.com https://www.google.com`,
     `frame-ancestors 'none'`,
     `form-action 'self'`,
     `base-uri 'self'`,
@@ -78,7 +88,7 @@ export function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/((?!_next/static|_next/image|favicon.ico|icon.svg|media/|games/).*)",
+      source: "/((?!_next/static|_next/image|favicon.ico|icon.svg|media/|games/lib/|games/neon-rush|games/indian-fire).*)",
       missing: [{ type: "header", key: "next-router-prefetch" }],
     },
   ],
