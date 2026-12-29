@@ -152,15 +152,76 @@ export async function getCategoryPage(slug: string, sort: CategorySort): Promise
   }
 }
 
-/** Where a game is played, for the game route. Originals only, until the game page with the network player is built. */
-export async function getGameRoute(slug: string) {
-  try {
-    return await prisma.game.findFirst({
+export type GameDetail = GameCardData & {
+  id: string;
+  source: "ORIGINAL" | "GAMEDISTRIBUTION" | "GAMEPIX" | "GAMEMONETIZE" | "SAMPLE";
+  instructions: string | null;
+  controls: { keys: string; action: string }[];
+  developer: string | null;
+  embedUrl: string | null;
+  playUrl: string | null;
+  orientation: "ANY" | "LANDSCAPE" | "PORTRAIT";
+  width: number | null;
+  height: number | null;
+  releasedAt: string | null; // ISO date
+  tags: string[];
+  seoTitle: string | null;
+  seoDescription: string | null;
+  faqs: { q: string; a: string }[];
+  categories: { slug: string; name: string }[];
+  kids: boolean;
+};
+
+export type GamePageData = { game: GameDetail; similar: GameCardData[]; moreFromCategory: GameCardData[] };
+
+function asControls(v: unknown) {
+  return Array.isArray(v) ? v.filter((r): r is { keys: string; action: string } => !!r && typeof r.keys === "string" && typeof r.action === "string").slice(0, 20) : [];
+}
+function asFaqs(v: unknown) {
+  return Array.isArray(v) ? v.filter((r): r is { q: string; a: string } => !!r && typeof r.q === "string" && typeof r.a === "string").slice(0, 10) : [];
+}
+
+const cachedGame = unstable_cache(
+  async (slug: string, _samples: boolean): Promise<GamePageData | null> => {
+    const g = await prisma.game.findFirst({
       where: { AND: [visible(), { slug }] },
-      select: { slug: true, source: true, playUrl: true, primaryCategory: { select: { slug: true } } },
+      select: {
+        ...cardSelect, id: true, instructions: true, controls: true, developer: true, embedUrl: true, playUrl: true, orientation: true,
+        width: true, height: true, releasedAt: true, tags: true, seoTitle: true, seoDescription: true, faqs: true,
+        categories: { select: { category: { select: { slug: true, name: true, kids: true, order: true } } } },
+      },
     });
+    if (!g) return null;
+    const cats = g.categories.map((c) => c.category).sort((a, b) => a.order - b.order);
+    const card = toCard(g);
+    const game: GameDetail = {
+      ...card, id: g.id, source: g.source, instructions: g.instructions, controls: asControls(g.controls), developer: g.developer,
+      embedUrl: g.embedUrl, playUrl: g.playUrl, orientation: g.orientation, width: g.width, height: g.height,
+      releasedAt: g.releasedAt ? g.releasedAt.toISOString().slice(0, 10) : null, tags: g.tags, seoTitle: g.seoTitle,
+      seoDescription: g.seoDescription, faqs: asFaqs(g.faqs), categories: cats.map(({ slug, name }) => ({ slug, name })),
+      kids: cats.some((c) => c.kids),
+    };
+    const others = cats.map((c) => c.slug).filter((s) => s !== card.category);
+    const [moreFromCategory, similarRaw] = await Promise.all([
+      list({ id: { not: g.id }, primaryCategory: { slug: card.category } }, [{ playCount: "desc" }], 12),
+      others.length
+        ? list({ id: { not: g.id }, categories: { some: { category: { slug: { in: others } } } } }, [{ playCount: "desc" }], 18)
+        : Promise.resolve([]),
+    ]);
+    const inMore = new Set(moreFromCategory.map((x) => x.slug));
+    const similar = similarRaw.filter((x) => !inMore.has(x.slug)).slice(0, 12);
+    return { game, similar: similar.length ? similar : moreFromCategory.slice(0, 6), moreFromCategory };
+  },
+  ["games-page"],
+  { revalidate: 300, tags: ["games"] },
+);
+
+/** Everything the game page shows, or null if the game doesn't exist or isn't published. */
+export async function getGamePage(slug: string): Promise<GamePageData | null> {
+  try {
+    return await cachedGame(slug, showSamples());
   } catch (e) {
-    console.error("[games] game lookup failed", e);
+    console.error("[games] game query failed", e);
     return null;
   }
 }
