@@ -1,4 +1,4 @@
-import { ArrowUpRight, Gamepad2, Monitor, Users, Wifi } from "lucide-react";
+import { ArrowUpRight, Gamepad2, Users, Wifi } from "lucide-react";
 
 /**
  * The browser games on /games and in the home page's Game Play section.
@@ -65,9 +65,3 @@ export function GamesGrid({ headingLevel = "h3" }: { headingLevel?: "h2" | "h3" 
     </ul>
   );
 }
-
-export const HOW_TO_PLAY = [
-  { icon: Monitor, title: "Play alone", text: "Open a game and press Solo. It runs in your browser on a computer, tablet or phone, with nothing to install." },
-  { icon: Users, title: "Friend on the same screen", text: "Press 2 Players. The screen splits in two: one of you uses the keyboard (and mouse), the other a second set of keys or a gamepad." },
-  { icon: Wifi, title: "Friends online", text: "Press Online and create a room. Send your friends the five-letter room code or the invite link, and start when everyone is in." },
-];

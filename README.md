@@ -295,6 +295,8 @@ tests/smoke.ts        automated end-to-end smoke test
 
 ## 8b. Browser games (Game Play section)
 
+> The `/games` page is now the **Nuvsera Games** portal (categories, rows of games, licensed network games to come). See [docs/GAMES_PORTAL.md](docs/GAMES_PORTAL.md) for its structure, database schema and roadmap.
+
 The site has a **Game Play** page at `/games` and a Game Play section on the home page. It shows two original 3D games that run in the browser:
 
 | Game | Page | Modes |

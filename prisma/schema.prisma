@@ -2,7 +2,7 @@
 // Database: PostgreSQL
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
   binaryTargets = ["native", "linux-musl-openssl-3.0.x", "rhel-openssl-3.0.x"]
 }
 
@@ -21,26 +21,26 @@ enum Role {
 }
 
 model User {
-  id                String    @id @default(cuid())
-  name              String
-  email             String    @unique
-  passwordHash      String
-  role              Role      @default(CONTENT_EDITOR)
-  isActive          Boolean   @default(true)
-  totpSecret        String?   // AES-256-GCM encrypted
-  totpEnabled       Boolean   @default(false)
-  recoveryCodes     String[]  // SHA-256 hashes of one-time recovery codes
-  failedLogins      Int       @default(0)
-  lockedUntil       DateTime?
-  passwordChangedAt DateTime  @default(now())
-  mustChangePassword Boolean  @default(false)
-  lastLoginAt       DateTime?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  id                 String    @id @default(cuid())
+  name               String
+  email              String    @unique
+  passwordHash       String
+  role               Role      @default(CONTENT_EDITOR)
+  isActive           Boolean   @default(true)
+  totpSecret         String? // AES-256-GCM encrypted
+  totpEnabled        Boolean   @default(false)
+  recoveryCodes      String[] // SHA-256 hashes of one-time recovery codes
+  failedLogins       Int       @default(0)
+  lockedUntil        DateTime?
+  passwordChangedAt  DateTime  @default(now())
+  mustChangePassword Boolean   @default(false)
+  lastLoginAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   sessions       Session[]
   resetTokens    PasswordResetToken[]
-  assignedLeads  Lead[]          @relation("LeadAssignee")
+  assignedLeads  Lead[]               @relation("LeadAssignee")
   leadNotes      LeadNote[]
   leadReminders  LeadReminder[]
   leadEmails     LeadEmail[]
@@ -79,7 +79,7 @@ model AuditLog {
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   userEmail String?
-  action    String   // e.g. "lead.update", "auth.login.failed"
+  action    String // e.g. "lead.update", "auth.login.failed"
   entity    String?
   entityId  String?
   details   Json?
@@ -118,11 +118,11 @@ model Lead {
   company        String?
   email          String
   phone          String?
-  service        String?    // service slug
+  service        String? // service slug
   budget         String?
   timeline       String?
   message        String?
-  details        Json?      // extra quote-wizard answers
+  details        Json? // extra quote-wizard answers
   attachmentKey  String?
   attachmentName String?
   attachmentSize Int?
@@ -133,25 +133,25 @@ model Lead {
   consentAt      DateTime?
 
   // Attribution
-  source       String?  // derived channel: google-ads, linkedin-ads, organic, referral, direct, utm:<source>
-  sourcePage   String?
-  landingPage  String?
-  referrer     String?
-  utmSource    String?
-  utmMedium    String?
-  utmCampaign  String?
-  utmTerm      String?
-  utmContent   String?
-  gclid        String?
-  gbraid       String?
-  wbraid       String?
-  liFatId      String?
-  ipHash       String?
-  userAgent    String?
+  source      String? // derived channel: google-ads, linkedin-ads, organic, referral, direct, utm:<source>
+  sourcePage  String?
+  landingPage String?
+  referrer    String?
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  utmTerm     String?
+  utmContent  String?
+  gclid       String?
+  gbraid      String?
+  wbraid      String?
+  liFatId     String?
+  ipHash      String?
+  userAgent   String?
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  closedAt   DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  closedAt  DateTime?
 
   notes      LeadNote[]
   reminders  LeadReminder[]
@@ -208,7 +208,7 @@ model LeadActivity {
   lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  type      String   // created | status | assigned | note | email | reminder
+  type      String // created | status | assigned | note | email | reminder
   message   String
   createdAt DateTime @default(now())
 }
@@ -226,11 +226,11 @@ model Subscriber {
 
 model ConsentRecord {
   id        String   @id @default(cuid())
-  consentId String   // anonymous browser identifier
+  consentId String // anonymous browser identifier
   necessary Boolean  @default(true)
   analytics Boolean  @default(false)
   marketing Boolean  @default(false)
-  action    String   // accept_all | reject_all | custom
+  action    String // accept_all | reject_all | custom
   version   String
   ipHash    String?
   userAgent String?
@@ -246,7 +246,7 @@ model Page {
   slug           String   @unique // "home", "about", "privacy-policy" …
   title          String
   intro          String?
-  body           String?  // sanitised HTML
+  body           String? // sanitised HTML
   isSystem       Boolean  @default(false) // system pages: body is rendered by code, only SEO editable
   seoTitle       String?
   seoDescription String?
@@ -263,11 +263,11 @@ model Service {
   title            String
   shortDescription String
   icon             String   @default("code")
-  overview         String   // sanitised HTML
+  overview         String // sanitised HTML
   deliverables     String[]
   techStack        String[]
-  process          Json     // [{ title, description }]
-  faqs             Json     // [{ question, answer }]
+  process          Json // [{ title, description }]
+  faqs             Json // [{ question, answer }]
   featured         Boolean  @default(false)
   published        Boolean  @default(true)
   order            Int      @default(0)
@@ -404,18 +404,18 @@ model JobApplication {
 }
 
 model Testimonial {
-  id                String   @id @default(cuid())
-  name              String
-  designation       String?
-  company           String?
-  quote             String
-  rating            Int?
-  approved          Boolean  @default(false)
+  id               String   @id @default(cuid())
+  name             String
+  designation      String?
+  company          String?
+  quote            String
+  rating           Int?
+  approved         Boolean  @default(false)
   // Admin confirms written permission from the client to publish this testimonial.
-  permissionOnFile  Boolean  @default(false)
-  order             Int      @default(0)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  permissionOnFile Boolean  @default(false)
+  order            Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }
 
 model Faq {
@@ -454,8 +454,8 @@ model Backup {
   id        String   @id @default(cuid())
   key       String
   size      Int
-  trigger   String   // cron | manual
-  status    String   // SUCCESS | FAILED
+  trigger   String // cron | manual
+  status    String // SUCCESS | FAILED
   error     String?
   createdAt DateTime @default(now())
 }
@@ -471,7 +471,9 @@ model StoredFile {
 
 // ───────────── Privacy-friendly analytics (no cookies, no raw IPs) ─────────────
 
-/** Page views aggregated per IST day and path. */
+/**
+ * Page views aggregated per IST day and path.
+ */
 model PageViewDaily {
   day   DateTime @db.Date
   path  String
@@ -481,7 +483,9 @@ model PageViewDaily {
   @@index([day])
 }
 
-/** One row per unique visitor per day. The hash rotates daily (HMAC of day + IP + user agent), so visitors can't be followed across days. */
+/**
+ * One row per unique visitor per day. The hash rotates daily (HMAC of day + IP + user agent), so visitors can't be followed across days.
+ */
 model VisitorDaily {
   day  DateTime @db.Date
   hash String
@@ -489,13 +493,255 @@ model VisitorDaily {
   @@id([day, hash])
 }
 
-/** A click on a WhatsApp, call or email button: an enquiry that never reaches the contact form. */
+/**
+ * A click on a WhatsApp, call or email button: an enquiry that never reaches the contact form.
+ */
 model ContactClick {
   id        String   @id @default(cuid())
-  channel   String   // whatsapp | phone | email
+  channel   String // whatsapp | phone | email
   page      String?
-  source    String?  // derived channel (google-ads, organic, …)
+  source    String? // derived channel (google-ads, organic, …)
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// ─────────────────────────── Nuvsera Games portal (/games) ───────────────────────────
+// Games come from two places:
+//  - ORIGINAL: our own games, hosted on this site (e.g. NEON RUSH in public/games/neon-rush).
+//  - A licensed distribution network (GameDistribution, GamePix, GameMonetize), imported from that
+//    network's publisher feed. We only import from networks that approved our publisher account,
+//    and keep the network's embed URL, ad SDK and attribution as their terms require.
+// SAMPLE rows are placeholders for local development only; the site never shows them in production.
+
+enum GameSource {
+  ORIGINAL
+  GAMEDISTRIBUTION
+  GAMEPIX
+  GAMEMONETIZE
+  SAMPLE
+}
+
+enum GameStatus {
+  DRAFT // imported, waiting for an admin to approve it
+  PUBLISHED // visible on the site
+  HIDDEN // removed by an admin, or no longer in the network's feed
+}
+
+enum GameOrientation {
+  ANY
+  LANDSCAPE
+  PORTRAIT
+}
+
+model GameCategory {
+  id             String   @id @default(cuid())
+  slug           String   @unique // racing, car, action, 2-player …
+  name           String
+  icon           String   @default("gamepad") // lucide icon key, see src/lib/games/catalog.ts
+  description    String?
+  seoTitle       String?
+  seoDescription String?
+  kids           Boolean  @default(false) // child-safe ads and extra review for games in this category
+  order          Int      @default(0)
+  visible        Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  primaryGames Game[]             @relation("GamePrimaryCategory")
+  games        GameCategoryLink[]
+}
+
+model Game {
+  id                String          @id @default(cuid())
+  slug              String          @unique
+  title             String
+  description       String          @default("")
+  instructions      String?
+  /// Controls table: [{ "keys": "W / Up", "action": "Speed up" }, …]
+  controls          Json?
+  developer         String?
+  source            GameSource
+  /// The game's id in its network feed (null for originals).
+  externalId        String?
+  /// Network games: the embed URL from the feed, loaded in a sandboxed iframe.
+  embedUrl          String?
+  /// Originals: the page on this site that runs the game (e.g. /games/neon-rush).
+  playUrl           String?
+  thumbnailUrl      String?
+  /// Short muted clip shown when a card is hovered.
+  previewVideoUrl   String?
+  mobile            Boolean         @default(true)
+  orientation       GameOrientation @default(ANY)
+  width             Int?
+  height            Int?
+  releasedAt        DateTime?
+  status            GameStatus      @default(DRAFT)
+  featured          Boolean         @default(false)
+  featuredRank      Int             @default(0)
+  trending          Boolean         @default(false) // admin pin; trending is otherwise worked out from recent plays
+  tags              String[]        @default([])
+  /// Running totals, kept in step by the play and vote APIs. Daily detail is in GameStatDaily.
+  playCount         Int             @default(0)
+  likeCount         Int             @default(0)
+  dislikeCount      Int             @default(0)
+  seoTitle          String?
+  seoDescription    String?
+  /// Extra questions for the game page: [{ "q": "…", "a": "…" }]
+  faqs              Json?
+  primaryCategoryId String?
+  primaryCategory   GameCategory?   @relation("GamePrimaryCategory", fields: [primaryCategoryId], references: [id], onDelete: SetNull)
+  /// The network's original feed entry, kept for debugging the importer.
+  feedPayload       Json?
+  lastSyncedAt      DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  categories GameCategoryLink[]
+  stats      GameStatDaily[]
+  votes      GameVote[]
+  reports    GameReport[]
+  favorites  PlayerFavorite[]
+  history    PlayerGameHistory[]
+
+  @@unique([source, externalId])
+  @@index([status, featured, featuredRank])
+  @@index([status, createdAt])
+  @@index([status, playCount])
+}
+
+model GameCategoryLink {
+  gameId     String
+  categoryId String
+  game       Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  category   GameCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, categoryId])
+  @@index([categoryId])
+}
+
+/**
+ * Plays, time played and ad revenue per game per IST day (for trending and the admin stats).
+ */
+model GameStatDaily {
+  gameId    String
+  day       DateTime @db.Date
+  plays     Int      @default(0)
+  seconds   Int      @default(0)
+  /// Entered or imported from the network's revenue report, in INR.
+  adRevenue Decimal  @default(0) @db.Decimal(12, 2)
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, day])
+  @@index([day])
+}
+
+/**
+ * One like (+1) or dislike (-1) per visitor per game. voterHash is an HMAC of an anonymous cookie id, never an IP.
+ */
+model GameVote {
+  id        String   @id @default(cuid())
+  gameId    String
+  voterHash String
+  value     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, voterHash])
+}
+
+enum GameReportReason {
+  BROKEN
+  INAPPROPRIATE
+  ADS
+  COPYRIGHT
+  OTHER
+}
+
+enum GameReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model GameReport {
+  id           String           @id @default(cuid())
+  gameId       String
+  reason       GameReportReason
+  message      String?
+  email        String?
+  reporterHash String?
+  status       GameReportStatus @default(OPEN)
+  createdAt    DateTime         @default(now())
+  resolvedAt   DateTime?
+  game         Game             @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+}
+
+/**
+ * One run of the daily feed import for one network.
+ */
+model GameFeedSync {
+  id         String     @id @default(cuid())
+  source     GameSource
+  startedAt  DateTime   @default(now())
+  finishedAt DateTime?
+  ok         Boolean    @default(false)
+  added      Int        @default(0)
+  updated    Int        @default(0)
+  hidden     Int        @default(0)
+  error      String?
+
+  @@index([source, startedAt])
+}
+
+// Optional player accounts (Google sign-in), only to keep favourites and history across devices.
+// Playing never needs an account.
+model Player {
+  id          String   @id @default(cuid())
+  googleSub   String   @unique
+  email       String?
+  name        String?
+  avatarUrl   String?
+  createdAt   DateTime @default(now())
+  lastLoginAt DateTime @default(now())
+
+  favorites    PlayerFavorite[]
+  history      PlayerGameHistory[]
+  achievements PlayerAchievement[]
+}
+
+model PlayerFavorite {
+  playerId  String
+  gameId    String
+  createdAt DateTime @default(now())
+  player    Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  game      Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@id([playerId, gameId])
+}
+
+model PlayerGameHistory {
+  playerId     String
+  gameId       String
+  plays        Int      @default(1)
+  lastPlayedAt DateTime @default(now())
+  player       Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  game         Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@id([playerId, gameId])
+  @@index([playerId, lastPlayedAt])
+}
+
+model PlayerAchievement {
+  id         String   @id @default(cuid())
+  playerId   String
+  gameSlug   String
+  key        String
+  unlockedAt DateTime @default(now())
+  player     Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([playerId, gameSlug, key])
 }

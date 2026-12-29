@@ -36,9 +36,12 @@ const nextConfig: NextConfig = {
       "base-uri 'self'",
       "object-src 'none'",
     ].join("; ");
+    // Only the static game files: the portal pages (/games, /games/category/…, /games/<category>/<slug>) are Next.js
+    // pages and keep the per-request nonce CSP from the middleware.
+    const staticGames = `:dir(${[...GAME_SLUGS, "lib"].join("|")})`;
     return [
-      {
-        source: "/games/:path+",
+      ...[`/games/${staticGames}`, `/games/${staticGames}/:path*`].map((source) => ({
+        source,
         headers: [
           { key: "Content-Security-Policy", value: gameCsp },
           { key: "X-Content-Type-Options", value: "nosniff" },
@@ -47,7 +50,7 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), gamepad=(self), fullscreen=(self)" },
           ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]),
         ],
-      },
+      })),
       {
         source: "/media/:path*",
         headers: [

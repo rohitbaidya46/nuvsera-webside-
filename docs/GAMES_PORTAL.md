@@ -1,0 +1,115 @@
+# Nuvsera Games portal (`/games`)
+
+A free browser-games portal inside the Nuvsera website: no download, and no login needed to play.
+It shows two kinds of games:
+
+- **Nuvsera Originals:** our own games, hosted on this site (NEON RUSH, INDIAN FIRE). They carry a "Nuvsera Original" badge.
+- **Licensed network games:** imported from the publisher feeds of GameDistribution, GamePix and GameMonetize. Only from networks that have approved our publisher account, and always with the network's own embed, ad SDK and attribution.
+
+We never copy, scrape, re-host or iframe games from other portals.
+
+## Status
+
+| Step | What | Status |
+| --- | --- | --- |
+| 1 | Project structure, database schema, games home page with sample data | **Done** |
+| 2 | Game page: player (iframe for network games, direct for originals), loading screen with pre-roll slot, Like / Dislike / Share / Report / Fullscreen, controls table, similar games, FAQ, JSON-LD `VideoGame` | Next |
+| 3 | Category pages with sort (basic version done), instant search with typo tolerance | Partly done |
+| 4 | Feed importer for the three networks + daily cron, play / vote / report APIs | To do |
+| 5 | Admin: import and approve games, featured / trending, categories and SEO, upload originals, stats, reports | To do |
+| 6 | Optional Google sign-in (favourites, history, achievements), AdSense slots with consent, light theme | To do |
+
+## Decisions in this first step
+
+- **Name and address:** "Nuvsera Games" at `nuvseratechnology.com/games`. The name is one constant (`GAMES_BRAND` in `src/lib/games/catalog.ts`). A subdomain can come later.
+- **Same stack as the website:** Next.js 15 App Router, Prisma and PostgreSQL, so it deploys with `update.sh` like everything else.
+- **Caching:** the Next.js data cache (5 minutes, tag `games`) instead of Redis for now. Add Redis only if the database becomes the bottleneck.
+- **Theme:** dark only, like the rest of the public site. The light theme comes with step 6.
+- **Placeholder data:** sample games never reach production (see "Sample data" below).
+
+## Folder structure
+
+```
+prisma/
+  schema.prisma                     Game, GameCategory, GameCategoryLink, GameStatDaily, GameVote,
+                                    GameReport, GameFeedSync, Player, PlayerFavorite,
+                                    PlayerGameHistory, PlayerAchievement (+ enums)
+  migrations/20261229000000_games_portal/migration.sql
+  seed-data/games.ts                the 2 originals + 20 made-up sample games
+  seed.ts                           seedGames(): categories, originals, samples if opted in
+
+src/lib/games/
+  catalog.ts                        categories, card type, URL helpers (pure data)
+  queries.ts                        cached database reads for the pages (server only)
+
+src/components/games/
+  HeroCarousel.tsx                  featured games carousel (client)
+  CategoryChips.tsx                 category chips with game counts
+  GameRow.tsx                       titled row: sideways scroller or grid
+  GameCard.tsx                      card: thumbnail, title, rating, Original / Mobile badges
+  GameThumb.tsx                     thumbnail, or generated art when a game has none
+  HoverPreview.tsx                  muted preview clip on hover (client)
+  RecentlyPlayed.tsx                recently played, kept in localStorage (client)
+  icons.tsx                         category icon keys -> icons
+
+src/app/(site)/games/
+  page.tsx                          /games home
+  category/[slug]/page.tsx          /games/category/racing?sort=popular|new|top
+  [category]/[slug]/page.tsx        /games/racing/neon-rush (for now: sends originals to their player)
+
+public/games/<slug>/index.html      the originals themselves (static, own CSP)
+public/games/lib/                   three.js, fonts and the online lobby shared by the originals
+game-server/                        WebSocket server for online play in the originals
+```
+
+Planned for the next steps:
+
+```
+src/app/(site)/games/search/                      search page
+src/app/api/games/{play,vote,report}/route.ts     play counts, likes, reports
+src/app/api/cron/games-feed/route.ts              daily feed sync (CRON_SECRET, like the other crons)
+src/lib/games/feeds/{gamedistribution,gamepix,gamemonetize}.ts   one adapter per network
+src/app/admin/(panel)/games/                      admin screens
+```
+
+## Database schema in short
+
+- **`Game`:** one row per game.
+  - `source`: ORIGINAL, GAMEDISTRIBUTION, GAMEPIX, GAMEMONETIZE or SAMPLE.
+  - `status`: DRAFT means imported and waiting for approval; PUBLISHED; HIDDEN.
+  - `embedUrl` is for network games, `playUrl` for originals.
+  - Also holds the controls table, mobile and orientation, featured and trending, running totals (plays, likes, dislikes), SEO fields, and the raw feed entry.
+  - `(source, externalId)` is unique, so re-importing a feed updates rows instead of duplicating them.
+- **`GameCategory`** and **`GameCategoryLink`:** a game has one primary category, which sets its URL (`/games/<primary>/<slug>`), and can be in many categories.
+  - `kids` marks categories that need child-safe ad settings.
+- **`GameStatDaily`:** plays, seconds played and ad revenue (INR) per game per day. Trending and the admin stats read from it.
+- **`GameVote`:** one like or dislike per visitor per game. The visitor is an HMAC of an anonymous cookie id, never an IP address.
+- **`GameReport`:** problem reports from the Report button (broken, inappropriate, ads, copyright, other).
+- **`GameFeedSync`:** a log of each feed import run.
+- **`Player` and related tables:** optional Google sign-in for favourites, history and achievements. Playing never needs an account.
+
+## Sample data
+
+`prisma/seed-data/games.ts` has 20 invented sample games (made-up names, generated art, no real game behind them), so the portal looks complete on your own computer.
+
+- **Seeding:** samples are only added when `SEED_SAMPLE_GAMES=true`.
+- **Showing:** samples are only shown when `GAMES_SHOW_SAMPLES=true`. Both are `false` in production.
+- **Labels:** each sample card has a SAMPLE label, and its game link answers 404.
+
+To see the portal with samples locally:
+
+```bash
+SEED_SAMPLE_GAMES=true npx tsx prisma/seed.ts
+GAMES_SHOW_SAMPLES=true npm run dev
+```
+
+Then open http://localhost:3000/games.
+
+## Rules the code keeps to
+
+- **Only approved feeds:** network games are imported as DRAFT. Nothing from a feed is shown until an admin publishes it, and only for networks whose publisher program approved us.
+- **Network terms:** we keep each network's embed, ad SDK and attribution as their terms require.
+- **Ads never cover games:** site ads (AdSense) will go between rows and in the sidebar, never over the game area.
+- **No pushy ads:** no forced pop-ups and no misleading ads.
+- **Kids:** the kids category uses child-safe ad settings.
+- **Personal data:** an account is never required to play. Votes and recently-played history don't store personal data. Optional sign-in data follows the DPDP Act 2023, the same way as the rest of the site.

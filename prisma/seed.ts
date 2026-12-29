@@ -12,6 +12,8 @@ import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
 import { PAGES } from "./seed-data/pages";
 import { SERVICES } from "./seed-data/services";
+import { ORIGINALS, SAMPLE_GAMES, type GameSeed } from "./seed-data/games";
+import { GAME_CATEGORIES } from "../src/lib/games/catalog";
 import { LEGACY_SERVICE_REDIRECTS } from "../src/lib/constants";
 
 const prisma = new PrismaClient();
@@ -199,7 +201,49 @@ async function main() {
     if (generated) console.log(`  Temporary password (shown once): ${password}`);
     console.log("  You will be asked to change the password and set up 2FA on first login.\n");
   }
+  await seedGames();
   console.log("✔ Seed complete (placeholder content only).");
+}
+
+/** Games portal: categories and the Nuvsera Originals everywhere; placeholder sample games only with SEED_SAMPLE_GAMES=true. */
+async function seedGames() {
+  const catIds = new Map<string, string>();
+  for (const [order, c] of GAME_CATEGORIES.entries()) {
+    const data = { name: c.name, icon: c.icon, kids: !!c.kids, description: c.description, order };
+    const row = await prisma.gameCategory.upsert({ where: { slug: c.slug }, create: { slug: c.slug, ...data }, update: overwrite ? data : {} });
+    catIds.set(c.slug, row.id);
+  }
+  const put = async (g: GameSeed, source: "ORIGINAL" | "SAMPLE") => {
+    const data = {
+      title: g.title, description: g.description, instructions: g.instructions ?? null, controls: g.controls ?? undefined,
+      developer: g.developer, source, externalId: source === "SAMPLE" ? g.slug : null, playUrl: g.playUrl ?? null,
+      thumbnailUrl: g.thumbnailUrl ?? null, mobile: g.mobile, orientation: g.orientation ?? "ANY", status: "PUBLISHED" as const,
+      featured: !!g.featured, featuredRank: g.featuredRank ?? 0, trending: !!g.trending, tags: g.tags ?? [],
+      releasedAt: new Date(g.releasedAt), primaryCategoryId: catIds.get(g.category) ?? null,
+      ...(source === "SAMPLE" ? { playCount: g.plays ?? 0, likeCount: g.likes ?? 0, dislikeCount: g.dislikes ?? 0 } : {}),
+    };
+    const existing = await prisma.game.findUnique({ where: { slug: g.slug }, select: { id: true } });
+    if (existing && !overwrite) return;
+    const game = existing
+      ? await prisma.game.update({ where: { id: existing.id }, data })
+      : await prisma.game.create({ data: { slug: g.slug, ...data } });
+    const links = [...new Set(g.categories)].map((slug) => catIds.get(slug)).filter((id): id is string => !!id);
+    await prisma.gameCategoryLink.deleteMany({ where: { gameId: game.id } });
+    await prisma.gameCategoryLink.createMany({ data: links.map((categoryId) => ({ gameId: game.id, categoryId })) });
+    if (source === "SAMPLE" && g.plays) {
+      // A week of made-up daily plays so the Trending row has something to rank.
+      const today = new Date(new Date().toISOString().slice(0, 10));
+      const rows = Array.from({ length: 7 }, (_, i) => ({
+        gameId: game.id, day: new Date(today.getTime() - i * 86400000), plays: Math.round((g.plays! / 60) * (g.trending ? 2 : 1) * (1 - i * 0.08)), seconds: 0,
+      }));
+      await prisma.gameStatDaily.createMany({ data: rows, skipDuplicates: true });
+    }
+  };
+  for (const g of ORIGINALS) await put(g, "ORIGINAL");
+  // Opt-in only: the production seed runs in the tools image, which does not set NODE_ENV=production.
+  if (process.env.SEED_SAMPLE_GAMES === "true") {
+    for (const g of SAMPLE_GAMES) await put(g, "SAMPLE");
+  }
 }
 
 main()

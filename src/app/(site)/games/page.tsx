@@ -1,71 +1,98 @@
-import Link from "next/link";
-import { ArrowRight, ShieldCheck } from "lucide-react";
-import { CtaBanner } from "@/components/site/CtaBanner";
-import { GamesGrid, HOW_TO_PLAY } from "@/components/site/GamesShowcase";
-import { PageHero } from "@/components/site/PageHero";
-import { SectionHeading } from "@/components/site/SectionHeading";
+import { Gamepad2 } from "lucide-react";
+import { CategoryChips } from "@/components/games/CategoryChips";
+import { GameRow } from "@/components/games/GameRow";
+import { HeroCarousel } from "@/components/games/HeroCarousel";
+import { RecentlyPlayed } from "@/components/games/RecentlyPlayed";
+import { FaqList } from "@/components/site/FaqList";
+import { JsonLd } from "@/components/site/JsonLd";
 import { getPage } from "@/lib/content";
-import { buildMetadata } from "@/lib/seo";
+import { GAMES_BRAND, gameHref } from "@/lib/games/catalog";
+import { getGamesHome } from "@/lib/games/queries";
+import { absolute, buildMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   return buildMetadata("/games", {
-    title: "Game Play — Free Browser Games by Nuvsera Technology",
-    description: "Play NEON RUSH and INDIAN FIRE free in your browser: race or fight alone, with a friend on the same screen, or online with friends using a room code. Built by Nuvsera Technology.",
+    title: `${GAMES_BRAND} — Free Online Games, No Download`,
+    description: "Play free online games in your browser on phone, tablet or computer: racing, car, action, shooting, puzzle, sports, 2 player and multiplayer games. No download and no login needed.",
   }, await getPage("games"));
 }
 
-export default async function GamesPage() {
-  const page = await getPage("games");
+const FAQS = [
+  { question: "Are the games free?", answer: "Yes. Every game on Nuvsera Games is free to play. Some games show short ads, which pay for the site. There is nothing to buy, and no betting or prizes." },
+  { question: "Can I play on my phone or tablet?", answer: "Yes. Games with the Mobile badge work on phones and tablets as well as computers. Some games play best with the device turned sideways." },
+  { question: "Do I need to download anything or make an account?", answer: "No. Games run in your browser. An account is never needed to play." },
+  { question: "How do I play with friends?", answer: "Look for the 2 Player and Multiplayer categories. Our own games NEON RUSH and INDIAN FIRE let two people share one screen, or play online together with a room code." },
+];
+
+export default async function GamesHomePage() {
+  const home = await getGamesHome();
+  const hero = home.featured.length ? home.featured : home.originals;
+  // New / Trending / Most played only make sense once there are enough games to differ.
+  const showRankings = home.total >= 8;
+  const listed = [...hero, ...home.originals.filter((g) => !hero.some((h) => h.slug === g.slug))];
+  const itemList = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `${GAMES_BRAND}: featured games`,
+    itemListElement: listed.map((g, i) => ({ "@type": "ListItem", position: i + 1, url: absolute(gameHref(g)), name: g.title })),
+  };
+
   return (
     <>
-      <PageHero
-        eyebrow="Game Play"
-        title={page?.title || "Play our games"}
-        intro={page?.intro || "Two original 3D games built by our team. They run in the browser on a computer, tablet or phone, with nothing to install. Play alone, share one screen with a friend, or invite friends online with a room code."}
-        crumbs={[{ href: "/games", label: "Games" }]}
-      />
-
-      <section className="section" aria-labelledby="games-heading">
-        <div className="container-x">
-          <h2 id="games-heading" className="sr-only">Games</h2>
-          <GamesGrid />
-        </div>
-      </section>
-
-      <section className="section bg-surface" aria-labelledby="how-heading">
-        <div className="container-x">
-          <SectionHeading id="how-heading" eyebrow="Play with friends" title="Three ways to play" />
-          <ul className="mt-12 grid gap-5 md:grid-cols-3">
-            {HOW_TO_PLAY.map(({ icon: Icon, title, text }) => (
-              <li key={title} data-reveal className="card">
-                <Icon className="h-7 w-7 text-gold" aria-hidden />
-                <h3 className="mt-5 font-display text-lg tracking-[0.05em] text-ivory">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
-              </li>
-            ))}
-          </ul>
-          <p data-reveal className="mt-10 flex max-w-3xl items-start gap-3 text-sm leading-6 text-muted">
-            <ShieldCheck className="mt-0.5 h-5 w-5 flex-none text-gold" aria-hidden />
-            The games are free, with no ads, purchases, prizes or betting, and no account needed. Online rooms keep only a display name you choose, and only while the room is open.
+      {listed.length > 0 && <JsonLd data={itemList} />}
+      <div className="container-x pt-20 pb-20 sm:pt-28 lg:pt-32">
+        <header className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="eyebrow"><Gamepad2 className="h-4 w-4" aria-hidden /> {GAMES_BRAND}</p>
+            <h1 className="mt-3 font-display text-3xl tracking-[0.05em] text-ivory sm:text-4xl">Free online games</h1>
+          </div>
+          <p className="text-sm text-muted">
+            {home.total > 0 ? `${home.total} games · ` : ""}No download · No login · Phone, tablet and computer
           </p>
-        </div>
-      </section>
+        </header>
 
-      <section className="section" aria-labelledby="build-heading">
-        <div className="container-x grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]">
-          <div data-reveal>
-            <p className="eyebrow">Game development</p>
-            <h2 id="build-heading" className="h-section mt-3 text-ivory">Want a game of your own?</h2>
-            <p className="lead mt-4">We build 3D web games, multiplayer servers and interactive brand experiences, from idea to launch.</p>
-          </div>
-          <div data-reveal className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-            <Link href="/get-a-quote" className="btn-gold">Start a project <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-            <Link href="/contact" className="btn-outline">Talk to us</Link>
-          </div>
-        </div>
-      </section>
+        <HeroCarousel games={hero} />
 
-      <CtaBanner />
+        <div className="mt-8">
+          <CategoryChips categories={home.categories} />
+        </div>
+
+        <RecentlyPlayed />
+
+        <GameRow id="originals-heading" title="Nuvsera Originals" intro="Made by our own team. Play alone, with a friend on one screen, or online." games={home.originals} />
+        {showRankings && (
+          <>
+            <GameRow id="new-heading" title="New games" games={home.newest} />
+            <GameRow id="trending-heading" title="Trending now" games={home.trending} />
+            <GameRow id="popular-heading" title="Most played" games={home.mostPlayed} />
+          </>
+        )}
+        <GameRow id="all-heading" title="All games" games={home.all} layout="grid" />
+
+        {home.total === 0 && (
+          <p className="mt-12 rounded-2xl border border-white/10 p-8 text-center text-muted">Games are on their way. Please check back soon.</p>
+        )}
+
+        <section aria-labelledby="about-games" className="mt-20 grid gap-10 border-t border-gold/15 pt-12 lg:grid-cols-[1fr_1.2fr]">
+          <div>
+            <h2 id="about-games" className="font-display text-2xl tracking-[0.05em] text-ivory">About {GAMES_BRAND}</h2>
+            <div className="mt-4 space-y-3 text-sm leading-7 text-muted">
+              <p>
+                {GAMES_BRAND} is a free browser games site by Nuvsera Technology. Every game runs in your browser on a phone, tablet or computer,
+                with no download and no account.
+              </p>
+              <p>
+                Alongside our own Nuvsera Originals, we add games from licensed game publishers that let sites like ours embed their games.
+                Each game page says who made it.
+              </p>
+            </div>
+          </div>
+          <div>
+            <h2 className="sr-only">Questions about {GAMES_BRAND}</h2>
+            <FaqList items={FAQS} />
+          </div>
+        </section>
+      </div>
     </>
   );
 }
