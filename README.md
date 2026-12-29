@@ -297,6 +297,8 @@ tests/smoke.ts        automated end-to-end smoke test
 
 > The `/games` page is now the **Nuvsera Games** portal (categories, rows of games, licensed network games to come). See [docs/GAMES_PORTAL.md](docs/GAMES_PORTAL.md) for its structure, database schema and roadmap.
 
+> The Unity mobile battle royale (working title INDIAN FIRE) is a separate Unity project in [`unity/indian-fire/`](unity/indian-fire/README.md). It is not part of the website build.
+
 The site has a **Game Play** page at `/games` and a Game Play section on the home page. It shows two original 3D games that run in the browser:
 
 | Game | Page | Modes |
