@@ -12,7 +12,9 @@ docker compose exec -T db pg_dump -U nuvsera -Fc nuvsera > "backups/pre-update-$
 echo "▶ Downloading the latest code"
 git pull --ff-only
 echo "▶ Building"
-docker compose build --quiet
+# --profile tools also rebuilds the "migrate" image, so new migrations and seed data are applied.
+# Without it the database step keeps running the previous release's image.
+docker compose --profile tools build --quiet
 echo "▶ Applying database changes"
 docker compose --profile tools run --rm migrate
 echo "▶ Restarting"

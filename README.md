@@ -214,9 +214,17 @@ On AWS, a typical set-up is: EC2 or ECS Fargate in `ap-south-1`, RDS PostgreSQL 
 
 ### Updating
 
+The simplest way is `sudo bash deploy/update.sh`. By hand:
+
 ```bash
 git pull
 ```
+
+```bash
+docker compose --profile tools build migrate
+```
+
+Rebuild the migrate image first: `run` reuses the old image otherwise, so new migrations would be skipped.
 
 ```bash
 docker compose --profile tools run --rm migrate

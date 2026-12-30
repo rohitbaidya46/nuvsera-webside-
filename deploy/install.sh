@@ -177,7 +177,9 @@ fi
 
 # ── 8. Build and start ──
 step "Building the website (first time takes 5–10 minutes)"
-docker compose build --quiet
+# --profile tools also rebuilds the "migrate" image, so new migrations and seed data are applied.
+# Without it the database step keeps running the previous release's image.
+docker compose --profile tools build --quiet
 step "Preparing the database"
 docker compose up -d db >/dev/null
 docker compose --profile tools run --rm migrate
