@@ -310,7 +310,7 @@ The site has a **Game Play** page at `/games` and a Game Play section on the hom
 | Game | Page | Modes |
 | --- | --- | --- |
 | NEON RUSH (future city racer) | `/games/neon-rush` | Solo, 2 players on one screen, online race (2–4) |
-| INDIAN FIRE (island shooter) | `/games/indian-fire` | Solo against bots, 2 players on one screen, online deathmatch (2–8) |
+| INDIAN FIRE (island battle royale) | `/games/indian-fire` | Battle royale against 29 bots (plane drop, loot, shrinking zone), practice against bots, 2 players on one screen, online deathmatch (2–8) |
 
 - **The games** are static files in `public/games/<slug>/index.html`, with shared files in `public/games/lib/`: three.js r128 (MIT), Google Fonts files under the SIL Open Font License (see `OFL.txt`) and `netplay.js` (the online lobby). They load nothing from other sites.
 - **Security headers:** the middleware skips `/games/*`. Instead, `next.config.ts` gives those pages a fixed Content-Security-Policy that allows only this site, plus `wss:` for online play.
