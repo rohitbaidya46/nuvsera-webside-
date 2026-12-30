@@ -223,7 +223,17 @@ async function seedGames() {
       ...(source === "SAMPLE" ? { playCount: g.plays ?? 0, likeCount: g.likes ?? 0, dislikeCount: g.dislikes ?? 0 } : {}),
     };
     const existing = await prisma.game.findUnique({ where: { slug: g.slug }, select: { id: true } });
-    if (existing && !overwrite) return;
+    if (existing && !overwrite) {
+      // Nuvsera Originals ship with this code, so their text follows the code on every deploy.
+      // Plays, likes, featured flags and categories are left as they are.
+      if (source === "ORIGINAL") {
+        await prisma.game.update({
+          where: { id: existing.id },
+          data: { title: g.title, description: g.description, instructions: g.instructions ?? null, controls: g.controls ?? undefined, tags: g.tags ?? [] },
+        });
+      }
+      return;
+    }
     const game = existing
       ? await prisma.game.update({ where: { id: existing.id }, data })
       : await prisma.game.create({ data: { slug: g.slug, ...data } });

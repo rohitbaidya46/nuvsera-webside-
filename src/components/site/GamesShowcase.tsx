@@ -19,10 +19,10 @@ export const GAMES = [
     slug: "indian-fire",
     title: "INDIAN FIRE",
     name: "Indian Fire",
-    genre: "Third-person island shooter",
+    genre: "Island battle royale",
     image: "/images/games/indian-fire.jpg",
-    text: "Fight on a sunset island with houses, watchtowers and exploding barrels. Bots fire back, headshots do double damage, and health comes back when you take cover.",
-    modes: ["Solo against bots", "2 players on one screen", "Online deathmatch for up to 8"],
+    text: "Jump from the cargo plane, loot guns, armour and med kits, and outlast 29 bots inside a shrinking safe zone. Eight districts to land in, from a sandstone fort to a rail junction.",
+    modes: ["Battle royale: 30 players, last one standing", "2 players on one screen", "Online deathmatch for up to 8"],
   },
 ] as const;
 
