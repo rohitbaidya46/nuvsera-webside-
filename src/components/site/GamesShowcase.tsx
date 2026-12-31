@@ -24,6 +24,15 @@ export const GAMES = [
     text: "Jump from the cargo plane, loot guns, armour and med kits, and outlast 29 bots inside a shrinking safe zone. Eight districts to land in, from a sandstone fort to a rail junction.",
     modes: ["Battle royale: 30 players, last one standing", "2 players on one screen", "Online deathmatch for up to 8"],
   },
+  {
+    slug: "ridge-rush",
+    title: "RIDGE RUSH",
+    name: "Ridge Rush",
+    genre: "Physics hill climb",
+    image: "/images/games/ridge-rush.jpg",
+    text: "Climb endless hills in 5 worlds, flip in the air for bonus coins and keep the fuel tank topped up. Unlock 6 vehicles, upgrades and characters.",
+    modes: ["Endless hill climb, levels and a daily challenge", "6 vehicles and characters to unlock", "Online race for up to 4"],
+  },
 ] as const;
 
 const MODE_ICONS = [Gamepad2, Users, Wifi];
