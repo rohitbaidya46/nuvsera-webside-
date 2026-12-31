@@ -1,0 +1,16 @@
+# Unreal Engine build output and caches (never commit these)
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.idea/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.xcworkspace
+.vscode/
+# Content assets (.uasset/.umap) are binary: commit them with Git LFS (see README)

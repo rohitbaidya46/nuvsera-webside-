@@ -328,6 +328,10 @@ cd game-server && npm test                   # server tests
 
 **On Vercel:** solo and same-screen play work there, but online play does not, because Vercel cannot host the WebSocket server. Run `game-server/` on any VPS, then add `<meta name="game-server" content="wss://your-host/game-ws">` to the two game pages.
 
+### RCM (Unreal Engine 5 shooter, separate project)
+
+`unreal/rcm/` holds the Unreal Engine 5.5 C++ project for **RCM**, a realistic online first-person shooter. It is not part of the website build: Docker ignores it, as it does `unity/`. See [unreal/rcm/README.md](unreal/rcm/README.md) for setup, controls and tests.
+
 ### Cheating limits (read before running tournaments)
 
 The server decides the things that matter. It checks room membership, who is host, when a match starts, finish order, health, eliminations and match end. It also rejects finishes that are too early, shots outside the fire rate or range, and hits on dead players. It caps message size and rate, connections per IP and the number of rooms, and refuses other origins.
