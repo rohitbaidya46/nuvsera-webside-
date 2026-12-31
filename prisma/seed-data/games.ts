@@ -89,6 +89,31 @@ export const ORIGINALS: GameSeed[] = [
     tags: ["battle royale", "island", "third person", "split screen", "online"],
     releasedAt: "2026-12-23",
   },
+  {
+    slug: "ridge-rush",
+    title: "RIDGE RUSH",
+    description:
+      "A free physics hill-driving game. Drive over endless hills in 5 worlds, from green valleys to a base on the moon. Flip in the air for bonus coins, grab fuel cans before the tank runs dry, and spend your coins on 6 vehicles, upgrades and characters. Levels, a daily challenge and events keep it fresh.",
+    instructions:
+      "Hold gas to climb and brake to slow down or reverse. In the air, gas tilts the car back and brake tilts it forward, so you can land on your wheels or flip for bonus coins. Pick up fuel cans to keep going: the run ends when the tank is empty or your driver lands on their head.",
+    controls: [
+      { keys: "Right / D / Up", action: "Gas (tilts back in the air)" },
+      { keys: "Left / A / Down", action: "Brake or reverse (tilts forward in the air)" },
+      { keys: "Esc", action: "Pause / back" },
+      { keys: "Touch", action: "Gas and brake pedals on screen" },
+    ],
+    developer: "Nuvsera Technology",
+    category: "racing",
+    categories: ["racing", "car", "casual", "multiplayer"],
+    playUrl: "/games/ridge-rush",
+    thumbnailUrl: "/images/games/ridge-rush.jpg",
+    mobile: true,
+    orientation: "LANDSCAPE",
+    featured: true,
+    featuredRank: 3,
+    tags: ["hill climb", "physics", "monster truck", "flips", "online"],
+    releasedAt: "2026-12-31",
+  },
 ];
 
 /** Placeholder entries (invented titles, no real game). Local development only. */
