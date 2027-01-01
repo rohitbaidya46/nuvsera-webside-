@@ -134,11 +134,11 @@ window.RR_LOC = {
 "Sem recorde"
 ],
 "not_enough_coins": [
-"Not enough NLT Points!",
-"¡NLT Points insuficientes!",
-"Pas assez de NLT Points !",
-"Nicht genug NLT Points!",
-"NLT Points insuficientes!"
+"Not enough Points!",
+"¡Points insuficientes!",
+"Pas assez de Points !",
+"Nicht genug Points!",
+"Points insuficientes!"
 ],
 "unlocked_toast": [
 "Unlocked!",
@@ -288,11 +288,11 @@ window.RR_LOC = {
 "Distância"
 ],
 "coins_collected": [
-"NLT Points collected",
-"NLT Points recogidos",
-"NLT Points ramassés",
-"Gesammelte NLT Points",
-"NLT Points coletados"
+"Points collected",
+"Points recogidos",
+"Points ramassés",
+"Gesammelte Points",
+"Points coletados"
 ],
 "trick_bonus": [
 "Trick bonus",
@@ -323,11 +323,11 @@ window.RR_LOC = {
 "MELHORAR"
 ],
 "double_coins": [
-"x2 NLT POINTS",
-"x2 NLT POINTS",
-"x2 NLT POINTS",
-"x2 NLT POINTS",
-"x2 NLT POINTS"
+"x2 POINTS",
+"x2 POINTS",
+"x2 POINTS",
+"x2 POINTS",
+"x2 POINTS"
 ],
 "continue_fuel": [
 "CONTINUE",
@@ -344,11 +344,11 @@ window.RR_LOC = {
 "Tanque cheio, uma vez"
 ],
 "doubled": [
-"NLT Points doubled!",
-"¡NLT Points duplicados!",
-"NLT Points doublés !",
-"NLT Points verdoppelt!",
-"NLT Points dobrados!"
+"Points doubled!",
+"¡Points duplicados!",
+"Points doublés !",
+"Points verdoppelt!",
+"Points dobrados!"
 ],
 "ad_unavailable": [
 "Video not available right now",
@@ -1226,11 +1226,11 @@ window.RR_LOC = {
 "Pegue galões vermelhos antes de acabar."
 ],
 "help_coins_t": [
-"NLT Points",
-"NLT Points",
-"NLT Points",
-"NLT Points",
-"NLT Points"
+"Points",
+"Points",
+"Points",
+"Points",
+"Points"
 ],
 "help_coins": [
 "Collect them and earn more with air time and flips. Spend them on upgrades.",
@@ -1268,11 +1268,11 @@ window.RR_LOC = {
 "Nenhuma carteira encontrada. Instale MetaMask ou Coinbase Wallet, ou abra esta página no navegador da carteira."
 ],
 "w3_intro": [
-"Connect your wallet to claim your NLT Points as {0} tokens and buy items in the Creator Shop.",
-"Conecta tu cartera para reclamar tus NLT Points como tokens {0} y comprar en la tienda.",
-"Connecte ton portefeuille pour réclamer tes NLT Points en jetons {0} et acheter dans la boutique.",
-"Verbinde deine Wallet, um NLT Points als {0}-Token zu erhalten und im Shop zu kaufen.",
-"Conecte sua carteira para resgatar NLT Points como tokens {0} e comprar na loja."
+"Connect your wallet to claim your Points as {0} tokens and buy items in the Creator Shop.",
+"Conecta tu cartera para reclamar tus Points como tokens {0} y comprar en la tienda.",
+"Connecte ton portefeuille pour réclamer tes Points en jetons {0} et acheter dans la boutique.",
+"Verbinde deine Wallet, um Points als {0}-Token zu erhalten und im Shop zu kaufen.",
+"Conecte sua carteira para resgatar Points como tokens {0} e comprar na loja."
 ],
 "w3_connect": [
 "CONNECT WALLET",
@@ -1331,11 +1331,11 @@ window.RR_LOC = {
 "{0} na carteira"
 ],
 "w3_earned": [
-"NLT Points earned (signed in)",
-"NLT Points ganados",
-"NLT Points gagnés",
-"Verdiente NLT Points",
-"NLT Points ganhos"
+"Points earned (signed in)",
+"Points ganados",
+"Points gagnés",
+"Verdiente Points",
+"Points ganhos"
 ],
 "w3_claimable": [
 "Claimable {0} today",
@@ -1345,11 +1345,11 @@ window.RR_LOC = {
 "{0} resgatáveis hoje"
 ],
 "w3_rules": [
-"1 NLT Point = {0} {3}. Up to {1} {3} per day, minimum {2} per claim.",
-"1 NLT Point = {0} {3}. Hasta {1} {3} al día, mínimo {2}.",
-"1 NLT Point = {0} {3}. Jusqu'à {1} {3} par jour, minimum {2}.",
-"1 NLT Point = {0} {3}. Bis {1} {3} pro Tag, mindestens {2}.",
-"1 NLT Point = {0} {3}. Até {1} {3} por dia, mínimo {2}."
+"1 Point = {0} {3}. Up to {1} {3} per day, minimum {2} per claim.",
+"1 Point = {0} {3}. Hasta {1} {3} al día, mínimo {2}.",
+"1 Point = {0} {3}. Jusqu'à {1} {3} par jour, minimum {2}.",
+"1 Point = {0} {3}. Bis {1} {3} pro Tag, mindestens {2}.",
+"1 Point = {0} {3}. Até {1} {3} por dia, mínimo {2}."
 ],
 "w3_claim": [
 "CLAIM AIRDROP",
@@ -1464,11 +1464,11 @@ window.RR_LOC = {
 "EM BREVE"
 ],
 "more_games_intro": [
-"Ridge Rush is the first Global NFT Legend game. More are on the way (working titles):",
-"Ridge Rush es el primer juego de Global NFT Legend. Vienen más (títulos provisionales):",
-"Ridge Rush est le premier jeu Global NFT Legend. D'autres arrivent (titres provisoires) :",
-"Ridge Rush ist das erste Global-NFT-Legend-Spiel. Weitere kommen (Arbeitstitel):",
-"Ridge Rush é o primeiro jogo da Global NFT Legend. Mais estão a caminho (títulos provisórios):"
+"Ridge Rush is the first Nuvsera game. More are on the way (working titles):",
+"Ridge Rush es el primer juego de Nuvsera. Vienen más (títulos provisionales):",
+"Ridge Rush est le premier jeu Nuvsera. D'autres arrivent (titres provisoires) :",
+"Ridge Rush ist das erste Nuvsera-Spiel. Weitere kommen (Arbeitstitel):",
+"Ridge Rush é o primeiro jogo da Nuvsera. Mais estão a caminho (títulos provisórios):"
 ],
 "game_gliders": [
 "Glide between floating islands, ride the wind and collect stars.",
@@ -1485,11 +1485,11 @@ window.RR_LOC = {
 "Batalhas de kart para até 8 jogadores, com power-ups."
 ],
 "game_quest": [
-"A light adventure across the Global NFT Legend world, with collectible heroes.",
-"Una aventura por el mundo Global NFT Legend con héroes coleccionables.",
-"Une aventure dans le monde Global NFT Legend, avec des héros à collectionner.",
-"Ein Abenteuer durch die Global-NFT-Legend-Welt mit sammelbaren Helden.",
-"Uma aventura pelo mundo Global NFT Legend com heróis colecionáveis."
+"A light adventure across the Nuvsera world, with collectible heroes.",
+"Una aventura por el mundo Nuvsera con héroes coleccionables.",
+"Une aventure dans le monde Nuvsera, avec des héros à collectionner.",
+"Ein Abenteuer durch die Nuvsera-Welt mit sammelbaren Helden.",
+"Uma aventura pelo mundo Nuvsera com heróis colecionáveis."
 ],
 "about_game": [
 "About & FAQ",

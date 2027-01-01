@@ -756,7 +756,7 @@
       return '<div class="screen">' +
         '<div class="topbar"><div class="row" style="justify-content:flex-start"><button class="btn grey" data-a="howto" aria-label="' + esc(T('how_to_play')) + '">❓ ' + esc(T('help')) + '</button>' +
         '<button class="btn gold badged" data-a="daily">📅 ' + esc(T('daily')) + (Meta.pending() ? '<i class="badge">' + Meta.pending() + '</i>' : '') + '</button>' +
-        (RR.isApp ? '' : '<button class="btn green" data-a="getapp">📱 ' + esc(T('get_app')) + '</button>') + '</div>' + coinBadge() + '</div>' +
+        '' + '</div>' + coinBadge() + '</div>' +
         '<div class="center">' +
         '<h1 class="title">RIDGE RUSH</h1><p class="tag outline">' + esc(T('tagline')) + '</p>' +
         '<div class="row"><button class="btn big green" data-a="play">▶ ' + esc(T('play')) + '</button></div>' +
@@ -1032,33 +1032,26 @@
     getApp: function () {
       return '<div class="screen dim"><div class="modal howto" style="min-width:56rem;max-width:72rem">' +
         '<h2>📱 ' + esc(T('get_app')) + '</h2>' +
-        '<a class="btn green" style="font-size:2.6rem" href="https://globalnftlegend.net/downloads/ridge-rush.apk">🤖 ' + esc(T('apk_download')) + '</a>' +
         '<p class="credits">' + esc(T('apk_steps')) + '</p>' +
         '<div class="row"><span class="store">▶ Google Play · ' + esc(T('soon')) + '</span><span class="store">🍎 App Store · ' + esc(T('soon')) + '</span></div>' +
         '<p class="credits">' + esc(T('ios_note')) + '</p>' +
         '<button class="btn grey" data-a="closeov">◀ ' + esc(T('back')) + '</button></div></div>';
     },
     moreGames: function () {
-      var game = function (icon, name, key) { return '<div class="tip"><div class="ti">' + icon + '</div><div><b>' + esc(name) + ' <small class="soon">' + esc(T('soon')) + '</small></b><span>' + esc(T(key)) + '</span></div></div>'; };
+      // Nuvsera copy: lists the other Nuvsera originals. Links open in the whole window (the game runs in the portal's frame).
+      var game = function (icon, name, key, href) {
+        return '<div class="tip"><div class="ti">' + icon + '</div><div style="flex:1"><b>' + esc(name) + '</b><span>' + esc(T(key)) + '</span></div>' +
+          '<a class="btn green mini" style="align-self:center;font-size:1.6rem;padding:.6rem 1.4rem" href="' + href + '" target="_top">▶ ' + esc(T('play')) + '</a></div>';
+      };
       return '<div class="screen dim"><div class="modal howto" style="min-width:56rem">' +
         '<h2>🎮 ' + esc(T('more_games')) + '</h2>' +
         '<p class="summary">' + esc(T('more_games_intro')) + '</p>' +
         '<div class="tips" style="grid-template-columns:1fr">' +
-        // live now: Sky Legend Flight (flight simulator)
-        '<div class="tip"><div class="ti">✈️</div><div style="flex:1"><b>Sky Legend Flight <small class="soon" style="background:var(--green);color:#fff">' + esc(T('new_tag')) + '</small></b>' +
-        '<span>' + esc(T('game_flight')) + '</span></div>' +
-        '<a class="btn green mini" style="align-self:center;font-size:1.6rem;padding:.6rem 1.4rem" href="https://globalnftlegend.net/flight/"' + (RR.isApp ? '' : ' target="_blank" rel="noopener"') + '>▶ ' + esc(T('play')) + '</a></div>' +
-        // live now: SkyControl Academy (ATC game + aviation training)
-        '<div class="tip"><div class="ti">🗼</div><div style="flex:1"><b>SkyControl Academy <small class="soon" style="background:var(--green);color:#fff">' + esc(T('new_tag')) + '</small></b>' +
-        '<span>' + esc(T('game_atc')) + '</span></div>' +
-        '<a class="btn green mini" style="align-self:center;font-size:1.6rem;padding:.6rem 1.4rem" href="https://atc.globalnftlegend.net/"' + (RR.isApp ? '' : ' target="_blank" rel="noopener"') + '>▶ ' + esc(T('play')) + '</a></div>' +
-        // early demo: Indian Fire (battle royale shooter, in development)
-        '<div class="tip"><div class="ti">🎯</div><div style="flex:1"><b>Indian Fire <small class="soon" style="background:var(--orange);color:#fff">' + esc(T('demo_tag')) + '</small></b>' +
-        '<span>' + esc(T('game_battle')) + '</span></div>' +
-        '<a class="btn green mini" style="align-self:center;font-size:1.6rem;padding:.6rem 1.4rem" href="https://globalnftlegend.net/indian-fire/"' + (RR.isApp ? '' : ' target="_blank" rel="noopener"') + '>▶ ' + esc(T('play')) + '</a></div>' +
-        game('🪂', 'Sky Ridge Gliders', 'game_gliders') + game('🏎️', 'NLT Kart Clash', 'game_kart') + game('🗡️', 'Legend Quest', 'game_quest') +
+        game('🏎️', 'NEON RUSH', 'game_neon', '/games/racing/neon-rush') +
+        game('🎯', 'INDIAN FIRE', 'game_fire', '/games/shooting/indian-fire') +
         '</div>' +
-        '<div class="row"><a class="btn blue" href="https://globalnftlegend.net/about.html" target="_blank" rel="noopener">ℹ ' + esc(T('about_game')) + '</a>' +
+        '<div class="row"><a class="btn blue" href="/games" target="_top">🎮 ' + esc(T('all_games')) + '</a>' +
+        '<a class="btn blue" href="/games/racing/ridge-rush" target="_top">ℹ ' + esc(T('about_game')) + '</a>' +
         '<button class="btn green" data-a="closeov">✔ ' + esc(T('back')) + '</button></div></div></div>';
     },
     howto: function () {
@@ -1420,7 +1413,7 @@
   });
   window.addEventListener('blur', function () { input.gasKeys = input.brakeKeys = false; });
 
-  // ================================================================== web3 (wallet sign-in, creator shop, NLT claims)
+  // ================================================================== web3 (wallet sign-in, creator shop, token claims)
   var Web3 = {
     cfg: null, me: null, busy: '', pending: 0, flushTimer: null,
     get token() { return D().web3Token || null; },
@@ -1494,7 +1487,7 @@
       });
       if (changed) save();
     },
-    // NLT Points earned while signed in are reported in batches (the server caps them per day)
+    // Points earned while signed in are reported in batches (the server caps them per day)
     earn: function (points) {
       if (!this.cfg || !this.token || !(points > 0)) return;
       this.pending += points;
@@ -1650,7 +1643,7 @@
     ws: null, id: null, room: null, status: '', race: null, ghosts: {}, results: null, queue: [],
     goAt: 0, goShown: 0, myFinishRank: 0, myRankFinal: 0, rewardGiven: 0, dnfReason: null, sendTimer: null,
 
-    // Nuvsera copy: online races use the Ridge Rush race server on globalnftlegend.net.
+    // Nuvsera copy: online races use the original Ridge Rush race server.
     url: function () { return 'wss://globalnftlegend.net/ws'; },
     setStatus: function (txt) { this.status = txt; var el = $('netstatus'); if (el) el.textContent = txt; },
     connect: function () {
