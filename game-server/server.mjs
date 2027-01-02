@@ -1,4 +1,4 @@
-// Realtime relay for the browser games in public/games (NEON RUSH and Indian Fire).
+// Realtime relay for the browser games in public/games (NEON RUSH, Indian Fire and RCM).
 //
 // Players open a room, share its 5-letter code with friends, and the host starts the match.
 // The server keeps the match rules that matter for fairness:
@@ -6,6 +6,11 @@
 //   - Indian Fire: health, eliminations, respawns and the score limit. Clients report hits;
 //     the server checks the shooter and target are alive, in range, and not firing faster than
 //     the rifle allows, and computes the damage itself.
+//   - RCM: Team Deathmatch. Teams, health (with regeneration), kills, team score, respawns and
+//     spawn points are decided here. A hit report names the weapon, the body zone and the point
+//     that was hit; the server checks fire rate per weapon, range, no friendly fire, spawn
+//     protection, and that the target really was at that point within the last 500 ms (a simple
+//     form of lag compensation), then computes the damage from its own weapon table.
 // Movement is client-reported and relayed to the room (see README "Cheating limits").
 //
 // Run:  node server.mjs        (PORT=8090, ALLOWED_ORIGINS=https://example.com,https://www.example.com)
@@ -22,7 +27,23 @@ const TRUST_PROXY = process.env.TRUST_PROXY !== "0"; // behind Caddy/Nginx the c
 export const GAMES = {
   neon: { max: 4, raceMeters: 3000, finishGraceMs: 45000 },
   fire: { max: 8, scoreLimit: 15, matchMs: 5 * 60 * 1000, respawnMs: 3000, hp: 100, dmg: 22, headMul: 2, range: 170, minShotGapMs: 90 },
+  rcm: {
+    max: 8, scoreLimit: 30, matchMs: 8 * 60 * 1000, respawnMs: 3000, protectMs: 1500, hp: 100, regenDelayMs: 4000, regenPerSec: 50,
+    rewindMs: 500, spawns: 7,
+    // Same numbers as the client (public/games/rcm) and the Unreal weapon.
+    weapons: {
+      ar: { rpm: 750, dmg: [30, 22], fall: [25, 50], head: 1.4, limb: 0.9, range: 220 },
+      p9: { rpm: 420, dmg: [28, 17], fall: [12, 30], head: 1.6, limb: 0.9, range: 120 },
+    },
+  },
 };
+export const TEAMS = ["Cobalt", "Ember"];
+/** Damage for a weapon at a distance in metres (linear falloff between the two fall distances). */
+export function rcmDamage(w, dist, zone) {
+  const a = Math.min(1, Math.max(0, (dist - w.fall[0]) / Math.max(1, w.fall[1] - w.fall[0])));
+  const base = w.dmg[0] + (w.dmg[1] - w.dmg[0]) * a;
+  return Math.round(base * (zone === "head" ? w.head : zone === "limb" ? w.limb : 1));
+}
 const CODE_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
 const COUNTDOWN_MS = 3500;
 
@@ -60,7 +81,8 @@ function roomView(room) {
     game: room.game,
     host: room.host,
     phase: room.phase,
-    players: [...room.players.values()].map((p) => ({ id: p.id, name: p.name, car: p.car, color: p.color, score: p.score, deaths: p.deaths })),
+    players: [...room.players.values()].map((p) => ({ id: p.id, name: p.name, car: p.car, color: p.color, score: p.score, deaths: p.deaths, team: p.team ?? 0 })),
+    teams: room.teamScore || [0, 0],
   };
 }
 
@@ -78,6 +100,12 @@ function joinRoom(p, room) {
   if (room.players.size >= GAMES[room.game].max) return send(p.ws, { t: "error", msg: "That room is full." });
   if (room.phase !== "lobby" && room.game === "neon") return send(p.ws, { t: "error", msg: "That race has already started. Ask your friend to make a new room." });
   p.room = room;
+  if (room.game === "rcm") {
+    // RCM: join the team with fewer players (ties go to Cobalt).
+    const n = [0, 0];
+    for (const o of room.players.values()) n[o.team]++;
+    p.team = n[1] < n[0] ? 1 : 0;
+  }
   // each player in a room gets their own colour: the lowest one nobody is using
   const used = new Set([...room.players.values()].map((o) => o.color));
   p.color = 0;
@@ -87,6 +115,10 @@ function joinRoom(p, room) {
   send(p.ws, { t: "joined", code: room.code, you: p.id });
   broadcast(room, roomView(room));
   if (room.phase === "play" && room.game === "fire") send(p.ws, { t: "start", seed: room.seed, in: 0, ends: room.endsAt - now(), late: true });
+  if (room.phase === "play" && room.game === "rcm") {
+    p.protectUntil = now() + GAMES.rcm.protectMs;
+    send(p.ws, { t: "start", seed: room.seed, in: Math.max(0, room.startAt - now()), ends: room.endsAt - now(), limit: GAMES.rcm.scoreLimit, spawn: randomInt(GAMES.rcm.spawns), late: true });
+  }
 }
 function resetPlayer(p, room) {
   p.score = 0;
@@ -97,6 +129,11 @@ function resetPlayer(p, room) {
   p.pos = null;
   p.finished = null;
   p.dist = 0;
+  p.hist = []; // RCM: recent positions for the hit check
+  p.lastHurt = 0;
+  p.protectUntil = 0;
+  p.gunTokens = { ar: 2, p9: 2 };
+  p.tokenAt = now();
 }
 function leaveRoom(p) {
   const room = p.room;
@@ -134,11 +171,19 @@ function startMatch(p) {
   room.finishOrder = [];
   for (const q of room.players.values()) resetPlayer(q, room);
   const cfg = GAMES[room.game];
-  if (room.game === "fire") {
+  if (room.game === "fire" || room.game === "rcm") {
     room.endsAt = room.startAt + cfg.matchMs;
-    later(room, COUNTDOWN_MS + cfg.matchMs, () => endFire(room, "time"));
+    later(room, COUNTDOWN_MS + cfg.matchMs, () => (room.game === "rcm" ? endRcm(room, "time") : endFire(room, "time")));
   }
-  broadcast(room, { t: "start", seed: room.seed, in: COUNTDOWN_MS, race: cfg.raceMeters, ends: room.game === "fire" ? COUNTDOWN_MS + cfg.matchMs : 0, limit: cfg.scoreLimit });
+  if (room.game === "rcm") {
+    room.teamScore = [0, 0];
+    // Each player gets their own start spot on their team's side, announced with the start.
+    const next = [0, 0];
+    for (const q of room.players.values()) {
+      q.protectUntil = room.startAt + cfg.protectMs;
+      send(q.ws, { t: "start", seed: room.seed, in: COUNTDOWN_MS, ends: COUNTDOWN_MS + cfg.matchMs, limit: cfg.scoreLimit, spawn: next[q.team]++ % cfg.spawns });
+    }
+  } else broadcast(room, { t: "start", seed: room.seed, in: COUNTDOWN_MS, race: cfg.raceMeters, ends: room.game === "fire" ? COUNTDOWN_MS + cfg.matchMs : 0, limit: cfg.scoreLimit });
   broadcast(room, roomView(room));
 }
 function backToLobby(room) {
@@ -219,6 +264,84 @@ function endFire(room, why) {
   backToLobby(room);
 }
 
+// RCM: server-side health, regeneration, hit checks, team score and respawns.
+function rcmHp(p, t = now()) {
+  const cfg = GAMES.rcm;
+  if (!p.alive) return 0;
+  const since = t - p.lastHurt - cfg.regenDelayMs;
+  return since > 0 ? Math.min(cfg.hp, p.hp + (since / 1000) * cfg.regenPerSec) : p.hp;
+}
+/** Was the target within reach of point `at` at some moment in the last rewindMs? Returns the height it had, or 0. */
+function rcmWasAt(target, at, t) {
+  const cfg = GAMES.rcm;
+  for (let i = target.hist.length - 1; i >= 0; i--) {
+    const s = target.hist[i];
+    if (t - s.t > cfg.rewindMs) break;
+    const dxz = Math.hypot(at[0] - s.x, at[2] - s.z);
+    if (dxz <= 0.9 && at[1] >= s.y - 0.3 && at[1] <= s.y + s.h + 0.4) return s;
+  }
+  return null;
+}
+function rcmHit(p, m) {
+  const room = p.room;
+  const cfg = GAMES.rcm;
+  if (!room || room.game !== "rcm" || room.phase !== "play") return;
+  const t = now();
+  if (t < room.startAt || !p.alive || !p.pos) return;
+  const w = cfg.weapons[m.w === "p9" ? "p9" : "ar"];
+  const wid = m.w === "p9" ? "p9" : "ar";
+  // Fire rate: a token bucket per weapon, refilled at 115 % of its rate of fire, bursts of 2.
+  const el = (t - p.tokenAt) / 1000;
+  p.tokenAt = t;
+  for (const k of Object.keys(p.gunTokens)) p.gunTokens[k] = Math.min(2, p.gunTokens[k] + (el * cfg.weapons[k].rpm * 1.15) / 60);
+  if (p.gunTokens[wid] < 1) return;
+  p.gunTokens[wid] -= 1;
+  const target = room.players.get(int(m.target, 0, 1e9));
+  if (!target || target === p || !target.alive || target.team === p.team || t < target.protectUntil) return;
+  if (!Array.isArray(m.at) || m.at.length !== 3) return;
+  const at = m.at.map((v) => num(v, -500, 500));
+  const s = rcmWasAt(target, at, t);
+  if (!s) return; // the target was never near that point: reject
+  const dist = Math.hypot(p.pos[0] - at[0], p.pos[1] + 1.5 - at[1], p.pos[2] - at[2]);
+  if (dist > w.range) return;
+  // A head zone only counts if the point is in the top of the body.
+  let zone = m.zone === "head" || m.zone === "limb" ? m.zone : "body";
+  if (zone === "head" && at[1] < s.y + s.h * 0.78) zone = "body";
+  if (zone === "limb" && at[1] > s.y + s.h * 0.5) zone = "body";
+  target.hp = rcmHp(target, t);
+  const amount = rcmDamage(w, dist, zone);
+  target.hp = Math.max(0, target.hp - amount);
+  target.lastHurt = t;
+  broadcast(room, { t: "hp", id: target.id, hp: Math.round(target.hp), by: p.id, dmg: amount, zone });
+  if (target.hp > 0) return;
+  target.alive = false;
+  target.deaths++;
+  p.score++;
+  room.teamScore[p.team]++;
+  broadcast(room, { t: "kill", killer: p.id, victim: target.id, head: zone === "head", w: wid });
+  broadcast(room, roomView(room));
+  if (room.teamScore[p.team] >= cfg.scoreLimit) return endRcm(room, "score");
+  later(room, cfg.respawnMs, () => {
+    if (target.room !== room || room.phase !== "play") return;
+    target.alive = true;
+    target.hp = cfg.hp;
+    target.hist = [];
+    target.protectUntil = now() + cfg.protectMs;
+    broadcast(room, { t: "alive", id: target.id, spawn: randomInt(cfg.spawns) });
+  });
+}
+function endRcm(room, why) {
+  if (room.phase !== "play") return;
+  for (const t of room.timers) clearTimeout(t);
+  room.timers = [];
+  const list = [...room.players.values()]
+    .map((q) => ({ id: q.id, name: q.name, score: q.score, deaths: q.deaths, team: q.team }))
+    .sort((a, b) => b.score - a.score || a.deaths - b.deaths);
+  const [a, b] = room.teamScore;
+  broadcast(room, { t: "results", list, why, teams: [a, b], winner: a === b ? -1 : a > b ? 0 : 1 });
+  backToLobby(room);
+}
+
 // ---------------------------------------------------------------- state relay
 // Only known fields with clamped numbers are relayed, so one client cannot send others junk.
 function relayState(p, m) {
@@ -227,6 +350,15 @@ function relayState(p, m) {
   if (room.game === "neon") {
     p.dist = num(m.d, 0, 100000);
     broadcast(room, { t: "st", id: p.id, x: num(m.x, -20, 20), z: num(m.z, -100000, 1000), y: num(m.y, -10, 10), v: num(m.v, 0, 150), n: m.n ? 1 : 0, b: m.b ? 1 : 0, s: num(m.s, -1, 1), c: m.c ? 1 : 0 }, p);
+  } else if (room.game === "rcm") {
+    if (!p.alive) return;
+    const t = now();
+    const pos = [num(m.x, -40, 40), num(m.y, -2, 40), num(m.z, -100, 50)];
+    const h = num(m.h, 0.9, 1.9, 1.8);
+    p.pos = pos;
+    p.hist.push({ t, x: pos[0], y: pos[1], z: pos[2], h });
+    while (p.hist.length && t - p.hist[0].t > 1000) p.hist.shift();
+    broadcast(room, { t: "st", id: p.id, x: pos[0], y: pos[1], z: pos[2], yaw: num(m.yaw, -1e4, 1e4), pitch: num(m.pitch, -90, 90), h, w: m.w ? 1 : 0, a: m.a ? 1 : 0, f: m.f ? 1 : 0, s: m.s ? 1 : 0, vx: num(m.vx, -15, 15), vz: num(m.vz, -15, 15) }, p);
   } else {
     const pos = [num(m.x, -80, 80), num(m.y, -5, 30), num(m.z, -80, 80)];
     p.pos = pos;
@@ -235,7 +367,7 @@ function relayState(p, m) {
 }
 function relayFx(p, m) {
   const room = p.room;
-  if (!room || room.phase !== "play" || room.game !== "fire") return;
+  if (!room || room.phase !== "play" || (room.game !== "fire" && room.game !== "rcm")) return;
   if (m.k === "shot") {
     const v = (a) => (Array.isArray(a) && a.length === 3 ? a.map((x) => num(x, -400, 400)) : null);
     const from = v(m.from), to = v(m.to);
@@ -254,7 +386,7 @@ function handle(p, raw) {
   if (!m || typeof m !== "object") return;
   switch (m.t) {
     case "hello":
-      p.game = m.game === "fire" ? "fire" : "neon";
+      p.game = m.game === "fire" ? "fire" : m.game === "rcm" ? "rcm" : "neon";
       p.name = cleanName(m.name);
       p.car = int(m.car, 0, 2);
       return send(p.ws, { t: "welcome", id: p.id });
@@ -280,7 +412,7 @@ function handle(p, raw) {
     case "fin":
       return raceFinish(p, m);
     case "hit":
-      return fireHit(p, m);
+      return p.game === "rcm" ? rcmHit(p, m) : fireHit(p, m);
     case "self":
       return selfDamage(p, m);
     case "fx":

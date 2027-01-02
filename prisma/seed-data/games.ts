@@ -118,9 +118,9 @@ export const ORIGINALS: GameSeed[] = [
     slug: "rcm",
     title: "RCM",
     description:
-      "A free first-person shooter demo in your browser, and an early look at the RCM shooter Nuvsera is building in Unreal Engine 5. Sprint, slide under barriers and mantle up ledges on a city street, aim down sights and tame the recoil of the Corvex AR-7 rifle and the Vela P9 pistol. Practise on the range or survive waves of bots in Bot Skirmish.",
+      "A free first-person shooter demo in your browser, and an early look at the RCM shooter Nuvsera is building in Unreal Engine 5. Sprint, slide under barriers and mantle up ledges on a city street, aim down sights and tame the recoil of the Corvex AR-7 rifle and the Vela P9 pistol. Practise on the range, survive waves of bots in Bot Skirmish, or play online Team Deathmatch with up to 8 friends using a room code.",
     instructions:
-      "Practice Range: shoot the targets at 10, 25, 50 and 75 m, try the mantle course and the slide lane; nothing can hurt you. Bot Skirmish: bots push down the street in waves and shoot back. Use the cars for cover; your health comes back after 4 seconds without damage. Pull down against the recoil to keep a burst on target. Everything is free; there is nothing to buy.",
+      "Practice Range: shoot the targets at 10, 25, 50 and 75 m, try the mantle course and the slide lane; nothing can hurt you. Bot Skirmish: bots push down the street in waves and shoot back. Use the cars for cover; your health comes back after 4 seconds without damage. Online Team Deathmatch: make a room, share the code, and fight Cobalt against Ember; the first team to 30 kills wins. Pull down against the recoil to keep a burst on target. Everything is free; there is nothing to buy.",
     controls: [
       { keys: "W A S D", action: "Move" },
       { keys: "Mouse", action: "Look (click the game to lock the mouse)" },
@@ -132,11 +132,12 @@ export const ORIGINALS: GameSeed[] = [
       { keys: "R", action: "Reload" },
       { keys: "1 / 2 / Q / wheel", action: "Switch weapon" },
       { keys: "F", action: "Inspect weapon" },
+      { keys: "Tab", action: "Scoreboard (online)" },
       { keys: "Esc", action: "Pause" },
     ],
     developer: "Nuvsera Technology",
     category: "shooting",
-    categories: ["shooting", "action", "3d"],
+    categories: ["shooting", "action", "3d", "multiplayer"],
     playUrl: "/games/rcm",
     thumbnailUrl: "/images/games/rcm.jpg",
     mobile: true,
@@ -144,7 +145,7 @@ export const ORIGINALS: GameSeed[] = [
     featured: true,
     featuredRank: 4,
     trending: true,
-    tags: ["fps", "first person", "city", "bots", "aim training"],
+    tags: ["fps", "first person", "city", "bots", "team deathmatch", "online"],
     releasedAt: "2027-01-01",
   },
   {

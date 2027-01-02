@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import WebSocket from "ws";
 
 process.env.ALLOWED_ORIGINS = "http://allowed.test";
-const { startServer, cleanName, GAMES } = await import("./server.mjs");
+const { startServer, cleanName, GAMES, rcmDamage } = await import("./server.mjs");
 let server, url;
 
 before(async () => {
@@ -133,6 +133,80 @@ test("indian fire: hits, server damage, kill, respawn, host leaves", async () =>
   const v = await b.next((m) => m.t === "room" && m.players.length === 1);
   assert.equal(v.host, b.id);
   b.ws.close();
+});
+
+test("rcm: damage falloff matches the weapon table", () => {
+  const ar = GAMES.rcm.weapons.ar;
+  assert.equal(rcmDamage(ar, 10, "body"), 30);
+  assert.equal(rcmDamage(ar, 37.5, "body"), 26);
+  assert.equal(rcmDamage(ar, 80, "body"), 22);
+  assert.equal(rcmDamage(ar, 10, "head"), 42);
+  assert.equal(rcmDamage(ar, 10, "limb"), 27);
+});
+
+test("rcm: teams, no friendly fire, hit checks, kill and team score", async () => {
+  const a = await client("rcm", "Asha");
+  const b = await client("rcm", "Bilal");
+  const c = await client("rcm", "Chen");
+  a.send({ t: "create" });
+  const { code } = await a.next((m) => m.t === "joined");
+  b.send({ t: "join", code });
+  await b.next((m) => m.t === "joined");
+  c.send({ t: "join", code });
+  await c.next((m) => m.t === "joined");
+  const view = await a.next((m) => m.t === "room" && m.players.length === 3);
+  const team = Object.fromEntries(view.players.map((p) => [p.id, p.team]));
+  assert.deepEqual([team[a.id], team[b.id], team[c.id]], [0, 1, 0]); // balanced by join order
+  a.send({ t: "start" });
+  const s = await a.next((m) => m.t === "start");
+  assert.ok(Number.isInteger(s.spawn));
+  assert.equal(s.limit, GAMES.rcm.scoreLimit);
+  // wait out the countdown and the spawn protection
+  await new Promise((r) => setTimeout(r, 3500 + GAMES.rcm.protectMs + 100));
+  for (const [p, z] of [[a, 0], [b, -10], [c, 2]]) p.send({ t: "st", x: 0, y: 0, z, h: 1.8 });
+  await new Promise((r) => setTimeout(r, 100));
+  a.drain();
+  b.drain();
+  // friendly fire is ignored
+  a.send({ t: "hit", target: c.id, w: "ar", zone: "body", at: [0, 1.2, 2] });
+  // a point where the target never was is rejected
+  await new Promise((r) => setTimeout(r, 90));
+  a.send({ t: "hit", target: b.id, w: "ar", zone: "body", at: [5, 1.2, -10] });
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(a.drain().filter((m) => m.t === "hp").length, 0);
+  // a head zone claimed at chest height only counts as a body shot (10 m: 30)
+  a.send({ t: "hit", target: b.id, w: "ar", zone: "head", at: [0, 1.0, -10] });
+  let hp = await b.next((m) => m.t === "hp");
+  assert.deepEqual([hp.id, hp.dmg, hp.zone, hp.hp], [b.id, 30, "body", 70]);
+  // two real headshots (42 each) finish it
+  for (let i = 0; i < 2; i++) {
+    b.send({ t: "st", x: 0, y: 0, z: -10, h: 1.8 }); // positions arrive 15 times a second in the game
+    await new Promise((r) => setTimeout(r, 90));
+    a.send({ t: "hit", target: b.id, w: "ar", zone: "head", at: [0, 1.65, -10] });
+  }
+  const kill = await b.next((m) => m.t === "kill");
+  assert.deepEqual([kill.killer, kill.victim, kill.head], [a.id, b.id, true]);
+  const after = await a.next((m) => m.t === "room" && m.teams[0] === 1);
+  assert.equal(after.players.find((p) => p.id === a.id).score, 1);
+  const alive = await b.next((m) => m.t === "alive", 4000);
+  assert.equal(alive.id, b.id);
+  assert.ok(Number.isInteger(alive.spawn));
+  // just respawned: protected
+  b.send({ t: "st", x: 0, y: 0, z: -10, h: 1.8 });
+  await new Promise((r) => setTimeout(r, 60));
+  a.drain();
+  a.send({ t: "hit", target: b.id, w: "ar", zone: "body", at: [0, 1.2, -10] });
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(a.drain().filter((m) => m.t === "hp").length, 0);
+  // pistol: fire rate is checked per weapon (two quick hits pass on the burst, the third does not)
+  await new Promise((r) => setTimeout(r, GAMES.rcm.protectMs));
+  b.send({ t: "st", x: 0, y: 0, z: -10, h: 1.8 });
+  await new Promise((r) => setTimeout(r, 60));
+  a.drain();
+  for (let i = 0; i < 3; i++) a.send({ t: "hit", target: b.id, w: "p9", zone: "body", at: [0, 1.2, -10] });
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(a.drain().filter((m) => m.t === "hp").length, 2);
+  for (const p of [a, b, c]) p.ws.close();
 });
 
 test("message flood is throttled", async () => {

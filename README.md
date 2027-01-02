@@ -312,7 +312,7 @@ The site has a **Game Play** page at `/games` and a Game Play section on the hom
 | NEON RUSH (future city racer) | `/games/neon-rush` | Solo, 2 players on one screen, online race (2–4) |
 | INDIAN FIRE (island battle royale) | `/games/indian-fire` | Battle royale against 29 bots (plane drop, loot, shrinking zone), practice against bots, 2 players on one screen, online deathmatch (2–8) |
 | Kids Zone (ages 3–6) | `/games/kids-zone` | Four learning games: Bubblo's Bubble Zoo (counting 1–10), Pip's Shape Garden (shapes), Dot's Colour Splash (colours, each with its own shape for colourblind children) and Lumo's Letter Lanterns (first letters in English, Hindi and Bengali). Spoken instructions (English, Hindi, Bengali), no reading, no losing, no timers. No ads, purchases, chat, logins, trackers or data collection; a parent gate (hold 3 s + a sum) protects settings and the way out; works offline |
-| RCM (first-person shooter, browser demo) | `/games/rcm` | Practice range (targets at 10–75 m, mantle course, slide lane) and Bot Skirmish (waves of bots). Single player; the full online game is the Unreal project in `unreal/rcm` |
+| RCM (first-person shooter, browser demo) | `/games/rcm` | Practice range (targets at 10–75 m, mantle course, slide lane), Bot Skirmish (waves of bots) and online Team Deathmatch (2–8, two teams, first to 30). The full game is the Unreal project in `unreal/rcm` |
 | RIDGE RUSH (2D physics hill climb) | `/games/ridge-rush` | Endless hill climb in 5 worlds, levels, daily challenge, events; online race (2–4) through the Ridge Rush server on globalnftlegend.net |
 
 - **The games** are static files in `public/games/<slug>/index.html`, with shared files in `public/games/lib/`: three.js r128 (MIT), Google Fonts files under the SIL Open Font License (see `OFL.txt`) and `netplay.js` (the online lobby). They load nothing from other sites.
@@ -333,7 +333,7 @@ cd game-server && npm test                   # server tests
 
 ### Cheating limits (read before running tournaments)
 
-The server decides the things that matter. It checks room membership, who is host, when a match starts, finish order, health, eliminations and match end. It also rejects finishes that are too early, shots outside the fire rate or range, and hits on dead players. It caps message size and rate, connections per IP and the number of rooms, and refuses other origins.
+The server decides the things that matter. It checks room membership, who is host, when a match starts, finish order, health, eliminations and match end. For RCM it also owns teams, health regeneration, team score and spawn points, blocks friendly fire and hits during spawn protection, checks fire rate per weapon, and accepts a hit only if the target was at the reported point within the last 500 ms; it computes the damage from its own weapon table. It also rejects finishes that are too early, shots outside the fire rate or range, and hits on dead players. It caps message size and rate, connections per IP and the number of rooms, and refuses other origins.
 
 Movement is still **reported by the clients**, and so is whether a shot hit (the server only checks the hit is plausible). A modified browser can therefore drive faster or aim better than a real player. That is fine for casual games with friends. Before running anything competitive, move the movement simulation and hit-scan onto the server. The games have no prizes, purchases, betting or ads.
 
