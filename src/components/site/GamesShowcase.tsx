@@ -42,6 +42,15 @@ export const GAMES = [
     text: "An early look at the RCM shooter we are building in Unreal Engine 5. Sprint, slide and mantle down a city street, aim down sights and control the recoil of the Corvex AR-7.",
     modes: ["Practice range with targets at 10 to 75 m", "Bot Skirmish: waves of bots that shoot back", "Keyboard and mouse, controller or touch"],
   },
+  {
+    slug: "kids-zone",
+    title: "Kids Zone",
+    name: "Bubblo's Bubble Zoo",
+    genre: "Learning game for ages 3 to 6",
+    image: "/images/games/kids-zone.jpg",
+    text: "A safe corner of our games for young children. Count and pop bubbles with Bubblo the whale. Instructions are spoken in English, Hindi or Bengali, so no reading is needed.",
+    modes: ["Counting 1 to 10 over 10 gentle levels", "No ads, purchases, chat or data collection", "One-finger play on phones and tablets"],
+  },
 ] as const;
 
 const MODE_ICONS = [Gamepad2, Users, Wifi];

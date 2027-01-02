@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Bubblo's Bubble Zoo · Nuvsera Kids Zone</title>
+<meta name="description" content="Bubblo's Bubble Zoo: a free counting game for ages 3 to 6. Pop bubbles with Bubblo the whale and count the sea friends inside. No reading needed, no ads, no purchases, no data collection.">
+<link rel="canonical" href="/games/kids-zone/bubblo">
+<meta name="theme-color" content="#5cc4f0">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/games/lib/fonts/fonts.css">
+<style>
+:root{color-scheme:light;--ink:#1d2a44}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#5cc4f0;font-family:Inter,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0}
+#game canvas{display:block;width:100%;height:100%}
+button{font:inherit;cursor:pointer;border:0;padding:0;color:inherit;background:none}
+.hidden,[hidden]{display:none!important}
+/* Big round buttons (at least 80 px) */
+.big{width:88px;height:88px;border-radius:50%;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.15),0 10px 24px rgba(0,0,0,.18);display:grid;place-items:center;font-size:40px;transition:transform .12s}
+.big:active{transform:scale(.92)}
+#home{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:20}
+#again{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:20}
+/* Task card: a picture of what to do, never only words */
+#task{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:15;background:rgba(255,255,255,.92);border-radius:28px;padding:10px 22px;display:flex;align-items:center;gap:14px;box-shadow:0 8px 24px rgba(0,0,0,.15);min-height:96px}
+#task .icon{font-size:46px}
+#task .num{font:900 64px/1 Orbitron,"Chakra Petch",Inter,sans-serif;color:#2f6fe0;min-width:56px;text-align:center}
+#task .dots{display:grid;grid-template-columns:repeat(5,22px);gap:6px}
+#task .dots i{width:22px;height:22px;border-radius:50%;background:#2f6fe0;display:block}
+#task .dots i.done{background:#ffc93c;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+#rounds{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:15;display:flex;gap:12px}
+#rounds i{width:26px;height:26px;border-radius:50%;border:4px solid #fff;display:block;background:rgba(255,255,255,.25)}
+#rounds i.done{background:#ffc93c;border-color:#ffc93c}
+/* Start screen and level map */
+#map{position:fixed;inset:0;z-index:25;display:grid;grid-template-rows:auto 1fr auto;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));pointer-events:none}
+#map>*{pointer-events:auto}
+#map .title{justify-self:center;background:rgba(255,255,255,.9);border-radius:24px;padding:10px 26px;font:900 clamp(26px,5vw,46px) "Chakra Petch",Inter,sans-serif;color:#2f6fe0;letter-spacing:.02em;box-shadow:0 8px 24px rgba(0,0,0,.15);text-align:center}
+#map .title small{display:block;font:600 14px Inter,sans-serif;color:#4b5a75;letter-spacing:0}
+#play{justify-self:center;align-self:center;width:150px;height:150px;font-size:70px;background:#4cd07d;color:#fff}
+@media (max-height:520px){#play{width:110px;height:110px;font-size:52px}#map .title{padding:6px 20px}}
+#levels{display:flex;gap:12px;max-width:100%;justify-self:center;overflow-x:auto;padding:10px 8px 4px 110px;scrollbar-width:none;touch-action:pan-x}
+#levels::-webkit-scrollbar{display:none}
+.lv{flex:0 0 auto}
+.lv{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.92);position:relative;font:900 32px "Chakra Petch",Inter,sans-serif;color:#2f6fe0;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.lv.locked{background:rgba(255,255,255,.45);color:rgba(29,42,68,.35)}
+.lv.locked::after{content:"🐚";position:absolute;right:-4px;bottom:-4px;font-size:26px}
+.lv.star::after{content:"⭐";position:absolute;right:-6px;top:-8px;font-size:30px}
+.lv.next{outline:5px solid #ffc93c;outline-offset:2px}
+/* Star reward */
+#reward{position:fixed;inset:0;z-index:30;display:grid;place-items:center;pointer-events:none}
+#reward .star{font-size:min(40vw,240px);animation:pop .7s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 10px 20px rgba(0,0,0,.2))}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+.kz-reduced #reward .star{animation:none}
+#tapStart{position:fixed;inset:0;z-index:35;display:grid;place-items:center;background:rgba(92,196,240,.35)}
+#tapStart .big{width:170px;height:170px;font-size:84px;background:#4cd07d;color:#fff}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<button class="big" id="home" aria-label="Back to the level map" hidden>🏠</button>
+<button class="big" id="again" aria-label="Say it again" hidden>🔊</button>
+<div id="task" hidden aria-live="polite"><span class="icon" id="taskIcon">👆</span><span class="num" id="taskNum">3</span><span class="dots" id="taskDots"></span></div>
+<div id="rounds" hidden></div>
+<section id="map" hidden>
+  <div class="title">Bubblo's Bubble Zoo<small>Count and pop · ages 3–6</small></div>
+  <button class="big" id="play" aria-label="Play the next level">▶</button>
+  <div id="levels" aria-label="Levels"></div>
+</section>
+<div id="reward" hidden><div class="star" aria-hidden="true">⭐</div></div>
+<div id="tapStart"><button class="big" id="startBtn" aria-label="Tap to play">▶</button></div>
+
+<script src="/games/lib/three/three.min.js"></script>
+<script src="/games/kids-zone/kids.js"></script>
+<script>
+'use strict';
+/* Bubblo's Bubble Zoo: counting 1 to 10 for ages 3-6. Original characters and art by Nuvsera.
+ * Two kinds of round:
+ *   POP   "Pop 3 bubbles!"  any bubble counts; Bubblo counts out loud with each pop.
+ *   FIND  "Find the bubble with 4 friends!"  3-4 bubbles hold different numbers of sea friends.
+ *         A wrong tap wobbles the bubble and says "Try again!"; after two, Bubblo counts the
+ *         right bubble with the child and it glows. There is no losing and no timer.
+ * Each level is 3 rounds and always ends with a star. Numbers grow slowly from 1-3 to 1-10.
+ */
+const $=id=>document.getElementById(id);
+const K=Kids.init({game:'bubblo',title:"Bubblo's Bubble Zoo",mascot:'🐳',onPause:()=>{paused=true},onResume:()=>{paused=false},onReset:()=>{renderMap()},onSettings:()=>{}});
+const R=()=>K.settings.reduced;
+const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>v<a?a:v>b?b:v;
+let paused=false;
+
+// ================= Scene: an underwater garden =================
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+$('game').appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(50,1,0.1,200);camera.position.set(0,0,14);
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+scene.background=canvasTex(4,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#8fe0ff');gr.addColorStop(0.55,'#4fb6e8');gr.addColorStop(1,'#2d86c9');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+scene.fog=new THREE.Fog('#4aa9dd',18,60);
+scene.add(new THREE.HemisphereLight('#e8fbff','#5a8fb0',0.85));
+const sun=new THREE.DirectionalLight('#fff6dc',0.75);sun.position.set(4,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-14,right:14,top:10,bottom:-10,near:1,far:40});sun.shadow.radius=6;scene.add(sun);
+const mat=(c,shine)=>shine?new THREE.MeshPhongMaterial({color:c,shininess:40,specular:'#333'}):new THREE.MeshLambertMaterial({color:c});
+let viewH=1,viewW=1;
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();viewH=2*camera.position.z*Math.tan(camera.fov*Math.PI/360);viewW=viewH*camera.aspect;layoutScene()}
+addEventListener('resize',resize);
+
+// Seabed with soft dunes
+const sand=new THREE.Mesh(new THREE.PlaneGeometry(80,30,40,12),mat('#f3dca4'));
+{const p=sand.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*0.4)*0.35+Math.cos(p.getY(i)*0.7)*0.25);sand.geometry.computeVertexNormals()}
+sand.rotation.x=-Math.PI/2;sand.receiveShadow=true;scene.add(sand);
+// Light rays from the surface
+const rayTex=canvasTex(64,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+const rays=[];for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.2,22),new THREE.MeshBasicMaterial({map:rayTex,transparent:true,depthWrite:false,opacity:0.5,fog:false}));m.position.set(-12+i*5,6,-8);m.rotation.z=0.25;scene.add(m);rays.push(m)}
+// Seaweed (swaying chains), coral and pebbles
+const weeds=[],garden=new THREE.Group();scene.add(garden);
+function seaweed(x,z,col,n){const root=new THREE.Group();root.position.set(x,0,z);let parent=root;const segs=[];
+  for(let i=0;i<n;i++){const s=new THREE.Group();s.position.y=i?0.7:0;const m=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.2,0.75,8),mat(col));m.position.y=0.35;m.castShadow=true;s.add(m);parent.add(s);parent=s;segs.push(s)}
+  garden.add(root);weeds.push({segs,ph:Math.random()*6});return root}
+function coral(x,z,col){const g=new THREE.Group();g.position.set(x,0,z);
+  for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(rand(0.35,0.6),14,10),mat(col,true));b.position.set(rand(-0.6,0.6),rand(0.3,1.2),rand(-0.3,0.3));b.castShadow=true;g.add(b)}garden.add(g);return g}
+function pebble(x,z,col){const m=new THREE.Mesh(new THREE.SphereGeometry(rand(0.2,0.45),12,8),mat(col));m.scale.y=0.5;m.position.set(x,0.05,z);m.receiveShadow=true;garden.add(m)}
+function layoutGarden(){
+  while(garden.children.length)garden.remove(garden.children[0]);weeds.length=0;
+  const W=viewW/2+4;
+  for(let x=-W;x<W;x+=rand(1.6,2.6)){const z=rand(-6,-1);if(Math.random()<0.6)seaweed(x,z,pick(['#5ccf8a','#7be0a0','#4bb877']),3+Math.floor(Math.random()*3));else coral(x,z,pick(['#ff9fb6','#ffb98a','#c8a6ff','#ffd36e']))}
+  for(let i=0;i<18;i++)pebble(rand(-W,W),rand(-2,3),pick(['#e9c98e','#d9b27a','#f6e5bd']));
+}
+// Little bubbles rising everywhere (decoration)
+const dotTex=canvasTex(64,64,(g)=>{const gr=g.createRadialGradient(26,26,2,32,32,30);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(0.6,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
+const fizz=[];for(let i=0;i<40;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,transparent:true,depthWrite:false,opacity:0.7}));s.scale.setScalar(rand(0.08,0.22));s.position.set(rand(-14,14),rand(0,14),rand(-6,2));scene.add(s);fizz.push(s)}
+
+// ================= Bubblo the whale (original character) =================
+const bubblo=new THREE.Group();scene.add(bubblo);
+{
+  const blue=mat('#2a78e0',true),belly=mat('#cfe9ff',true),dark=mat('#1d2a44',true),white=new THREE.MeshBasicMaterial({color:'#ffffff'}),cheek=mat('#ff9fb6');
+  const body=new THREE.Mesh(new THREE.SphereGeometry(1.6,32,24),blue);body.scale.set(1.25,1,1);body.castShadow=true;bubblo.add(body);
+  const bel=new THREE.Mesh(new THREE.SphereGeometry(1.45,32,20),belly);bel.scale.set(1.15,0.75,0.9);bel.position.set(0.15,-0.45,0.35);bubblo.add(bel);
+  const eyeL=new THREE.Mesh(new THREE.SphereGeometry(0.27,16,12),dark);eyeL.position.set(1.2,0.35,1.1);bubblo.add(eyeL);
+  const eyeR=eyeL.clone();eyeR.position.set(0.45,0.38,1.42);bubblo.add(eyeR);
+  for(const e of[eyeL,eyeR]){const sp=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8),white);sp.position.set(0.08,0.1,0.2);e.add(sp)}
+  const chk=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,8),cheek);chk.scale.set(1,0.6,0.4);chk.position.set(1.45,-0.15,0.95);bubblo.add(chk);
+  const smile=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.06,8,20,Math.PI),dark);smile.position.set(1.0,-0.05,1.38);smile.rotation.set(0,0.35,Math.PI);bubblo.add(smile);
+  const tail=new THREE.Group();tail.position.set(-2.0,0.2,0);bubblo.add(tail);
+  for(const s of[-1,1]){const f=new THREE.Mesh(new THREE.SphereGeometry(0.6,16,12),blue);f.scale.set(1,0.35,0.6);f.position.set(-0.4,0.35*s+0.3,0);f.rotation.z=s*0.6;f.castShadow=true;tail.add(f)}
+  const fin=new THREE.Mesh(new THREE.SphereGeometry(0.5,14,10),blue);fin.scale.set(0.9,0.3,0.6);fin.position.set(0.3,-0.9,1.2);fin.rotation.x=0.6;bubblo.add(fin);
+  const spout=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.24,0.25,12),blue);spout.position.set(0.5,1.55,0.2);bubblo.add(spout);
+  bubblo.userData={tail,fin,body};
+}
+function layoutScene(){bubblo.position.set(-viewW/2+3.6,-viewH/2+2.9,0);bubblo.rotation.y=-0.35;sand.position.y=-viewH/2+0.2;garden.position.y=-viewH/2+0.2;layoutGarden()}
+let bubbloHop=0;
+
+// ================= Sea friends (original designs) =================
+function fish(c){const g=new THREE.Group(),m=mat(c,true);const b=new THREE.Mesh(new THREE.SphereGeometry(0.5,18,14),m);b.scale.set(1.2,0.9,0.7);g.add(b);
+  const t=new THREE.Mesh(new THREE.ConeGeometry(0.35,0.5,12),m);t.rotation.z=Math.PI/2;t.position.x=-0.75;g.add(t);eyes(g,0.35,0.15,0.3);return g}
+function turtle(c){const g=new THREE.Group();const sh=new THREE.Mesh(new THREE.SphereGeometry(0.5,18,12,0,Math.PI*2,0,Math.PI/2),mat(c,true));sh.scale.y=0.8;g.add(sh);
+  const sk=mat('#9be58a');const h=new THREE.Mesh(new THREE.SphereGeometry(0.22,14,10),sk);h.position.set(0.55,0.08,0);g.add(h);
+  for(const[x,z]of[[0.3,0.35],[0.3,-0.35],[-0.3,0.35],[-0.3,-0.35]]){const f=new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),sk);f.scale.set(1.4,0.5,1);f.position.set(x,-0.02,z);g.add(f)}
+  eyes(h,0.12,0.08,0.14,0.05);g.rotation.x=0.9;return g}
+function crab(c){const g=new THREE.Group(),m=mat(c,true);const b=new THREE.Mesh(new THREE.SphereGeometry(0.45,18,12),m);b.scale.set(1.3,0.75,0.9);g.add(b);
+  for(const s of[-1,1]){const cl=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,10),m);cl.scale.set(1,0.7,0.7);cl.position.set(s*0.75,0.25,0.1);g.add(cl);
+    const st=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.3,6),m);st.position.set(s*0.16,0.45,0.15);g.add(st);const e=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8),mat('#ffffff'));e.position.set(s*0.16,0.62,0.18);g.add(e);const pu=new THREE.Mesh(new THREE.SphereGeometry(0.045,8,6),mat('#1d2a44'));pu.position.set(s*0.16,0.62,0.26);g.add(pu)}return g}
+function octo(c){const g=new THREE.Group(),m=mat(c,true);const h=new THREE.Mesh(new THREE.SphereGeometry(0.45,18,14),m);h.scale.y=1.1;h.position.y=0.15;g.add(h);
+  for(let i=0;i<5;i++){const a=(i/4-0.5)*1.6;const t=new THREE.Mesh(new THREE.ConeGeometry(0.1,0.5,8),m);t.position.set(Math.sin(a)*0.35,-0.35,Math.cos(a)*0.1);t.rotation.set(Math.PI,0,a*0.5);g.add(t)}eyes(g,0.0,0.22,0.38,0.08,0.16);return g}
+function starfish(c){const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?0.22:0.55;const x=Math.cos(a)*r,y=Math.sin(a)*r;if(i)sh.lineTo(x,y);else sh.moveTo(x,y)}
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:0.14,bevelEnabled:true,bevelThickness:0.06,bevelSize:0.06,bevelSegments:3});geo.center();const g=new THREE.Group();g.add(new THREE.Mesh(geo,mat(c,true)));eyes(g,0,0.04,0.14,0.06,0.1);return g}
+/** Two friendly eyes on the side that faces the camera, centred on x and sep apart. */
+function eyes(g,x,y,z,r=0.08,sep=0.12){for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),mat('#ffffff'));
+  const p=new THREE.Mesh(new THREE.SphereGeometry(r*0.55,8,6),mat('#1d2a44'));p.position.z=r*0.6;e.add(p);e.position.set(x+s*sep*0.5,y,z);g.add(e)}}
+// Each friend also has its own shape, so colour is never the only difference.
+const FRIENDS=[[fish,'#ffb26b'],[turtle,'#7fcf9a'],[crab,'#ff8f8f'],[octo,'#c7a2ff'],[starfish,'#ffd84d'],[fish,'#7fd3ff']];
+
+// ================= Bubbles =================
+const ringTex=canvasTex(128,128,(g)=>{const gr=g.createRadialGradient(64,64,40,64,64,64);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(0.7,'rgba(200,240,255,.15)');gr.addColorStop(0.88,'rgba(255,220,255,.6)');gr.addColorStop(0.95,'rgba(180,255,240,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128)});
+const shineTex=canvasTex(64,64,(g)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
+// Dice-like layouts so small numbers are easy to see at a glance.
+const LAYOUT={1:[[0,0]],2:[[-.5,0],[.5,0]],3:[[-.5,-.35],[.5,-.35],[0,.45]],4:[[-.45,-.45],[.45,-.45],[-.45,.45],[.45,.45]],5:[[-.5,-.5],[.5,-.5],[0,0],[-.5,.5],[.5,.5]],
+  6:[[-.5,-.6],[.5,-.6],[-.5,0],[.5,0],[-.5,.6],[.5,.6]],7:[[-.6,-.5],[0,-.5],[.6,-.5],[-.9,.35],[-.3,.35],[.3,.35],[.9,.35]],8:[[-.9,-.4],[-.3,-.4],[.3,-.4],[.9,-.4],[-.9,.4],[-.3,.4],[.3,.4],[.9,.4]],
+  9:[[-.6,-.6],[0,-.6],[.6,-.6],[-.6,0],[0,0],[.6,0],[-.6,.6],[0,.6],[.6,.6]],10:[[-1,-.4],[-.5,-.4],[0,-.4],[.5,-.4],[1,-.4],[-1,.4],[-.5,.4],[0,.4],[.5,.4],[1,.4]]};
+const bubbles=[];
+function bubbleRadius(count){// at least ~80 px across on every screen, bigger when it holds many friends
+  const pxPerUnit=innerHeight/viewH,minPx=Math.max(58,Math.min(innerWidth,innerHeight)*0.1);let r=minPx/pxPerUnit;if(count>4)r*=1.35;if(count>6)r*=1.15;return Math.min(r,viewH*0.2)}
+function makeBubble(count,kind,x,y){
+  const r=bubbleRadius(count),g=new THREE.Group();g.position.set(x,y,0.5);
+  const sphere=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),new THREE.MeshPhongMaterial({color:'#e8f8ff',transparent:true,opacity:0.22,shininess:120,specular:'#ffffff',depthWrite:false}));sphere.renderOrder=2;g.add(sphere);
+  const ring=new THREE.Sprite(new THREE.SpriteMaterial({map:ringTex,transparent:true,depthWrite:false}));ring.scale.setScalar(2.1);ring.renderOrder=3;g.add(ring);
+  const shine=new THREE.Sprite(new THREE.SpriteMaterial({map:shineTex,transparent:true,depthWrite:false}));shine.scale.setScalar(0.45);shine.position.set(-0.45,0.5,0.8);shine.renderOrder=4;g.add(shine);
+  const [fn,col]=FRIENDS[kind%FRIENDS.length],lay=LAYOUT[count]||LAYOUT[1],spread=count>6?0.55:0.62,s=count===1?0.72:count<=4?0.55:count<=6?0.42:0.34;
+  const friends=[];for(const[px,py]of lay){const f=fn(col);f.scale.setScalar(s);f.position.set(px*spread,py*spread*(count>6?1.1:1),0.1);f.userData.base=f.position.clone();f.userData.ph=Math.random()*6;g.add(f);friends.push(f)}
+  g.scale.setScalar(0.01);scene.add(g);
+  const b={g,r,count,kind,friends,t:0,state:'grow',home:new THREE.Vector3(x,y,0.5),wob:0,glow:0,ph:Math.random()*6};bubbles.push(b);return b}
+/** A spot in the open water, away from Bubblo, the task card and the other bubbles. */
+function freeSpot(r){let best=null,bs=-1;const x0=-viewW/2+6,x1=viewW/2-r-0.6,y0=-viewH/2+2.4+r,y1=viewH/2-3.3-r*0.4;
+  for(let i=0;i<24;i++){const x=rand(x0,Math.max(x0+0.1,x1)),y=rand(y0,Math.max(y0+0.1,y1));let d=1e9;
+    for(const b of bubbles){if(b.state==='gone'||b.state==='leave')continue;d=Math.min(d,Math.hypot(b.home.x-x,b.home.y-y)-b.r)}
+    if(d>bs){bs=d;best=new THREE.Vector3(x,y,0.5)}}return best}
+function removeBubble(b){scene.remove(b.g);const i=bubbles.indexOf(b);if(i>=0)bubbles.splice(i,1)}
+function clearBubbles(){for(const b of[...bubbles])removeBubble(b);swimmers.length&&swimmers.splice(0).forEach(s=>scene.remove(s.o))}
+const swimmers=[];// friends that swim away after a pop
+function popBubble(b){
+  K.sfx.pop();b.state='gone';
+  // the friends swim off happily
+  for(const f of b.friends){const w=new THREE.Vector3();f.getWorldPosition(w);b.g.remove(f);f.position.copy(w);f.scale.multiplyScalar(b.r);scene.add(f);swimmers.push({o:f,v:new THREE.Vector3(rand(2,4)*(Math.random()<0.5?-1:1),rand(1,3),0),t:0})}
+  // splash of tiny droplets
+  for(let i=0;i<(R()?4:12);i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,transparent:true,depthWrite:false}));s.scale.setScalar(0.25);s.position.copy(b.g.position);const a=Math.random()*Math.PI*2;swimmers.push({o:s,v:new THREE.Vector3(Math.cos(a)*4,Math.sin(a)*4,0),t:0,drop:true});scene.add(s)}
+  removeBubble(b);
+}
+function screenOf(v){const p=v.clone().project(camera);return{x:(p.x+1)/2*innerWidth,y:(1-p.y)/2*innerHeight}}
+
+// ================= Game flow =================
+// Level L: 3 rounds. The top number grows slowly so it always stays easy.
+const MAXN=[0,3,3,4,5,5,6,7,8,9,10];
+let level=1,roundIdx=0,rounds=[],round=null,app='start',idleT=0;
+function levelRounds(L){const top=MAXN[L];const n=()=>1+Math.floor(Math.random()*top);return[{type:'pop',n:Math.min(n(),L<3?3:6)},{type:'find',n:n()},{type:L%2?'pop':'find',n:n()}]}
+function progress(){K.progress.stars=K.progress.stars||{};K.progress.unlocked=Math.max(1,K.progress.unlocked||1);return K.progress}
+function renderMap(){
+  const pr=progress(),box=$('levels');box.innerHTML='';
+  for(let L=1;L<=10;L++){const b=document.createElement('button');b.className='lv'+(L>pr.unlocked?' locked':'')+(pr.stars[L]?' star':'')+(L===Math.min(10,pr.unlocked)?' next':'');b.textContent=L;
+    b.setAttribute('aria-label',(L>pr.unlocked?'Locked level ':'Level ')+L);b.onclick=()=>{if(L<=pr.unlocked){K.sfx.tap();startLevel(L)}else{K.sfx.soft();bubbloHop=1}};box.appendChild(b)}
+}
+function showMap(){app='map';clearBubbles();$('map').hidden=false;['task','rounds','home','again'].forEach(i=>$(i).hidden=true);renderMap();bubbloHop=1;K.say('hello')}
+function startLevel(L){level=L;roundIdx=0;rounds=levelRounds(L);$('map').hidden=true;['task','rounds','home','again'].forEach(i=>$(i).hidden=false);drawRounds();startRound()}
+function drawRounds(){const e=$('rounds');e.innerHTML='';rounds.forEach((r,i)=>{const d=document.createElement('i');if(i<roundIdx)d.className='done';e.appendChild(d)})}
+function drawTask(){
+  const r=round;$('taskIcon').textContent=r.type==='pop'?'👆🫧':'🔍';$('taskNum').textContent=r.n;
+  const d=$('taskDots');d.innerHTML='';d.style.gridTemplateColumns=`repeat(${Math.min(5,r.n)},22px)`;
+  for(let i=0;i<r.n;i++){const x=document.createElement('i');if(r.type==='pop'&&i<r.popped)x.className='done';d.appendChild(x)}
+}
+function instruct(){K.say(round.type==='pop'?'pop':'find',round.n);bubbloHop=1;idleT=0}
+function startRound(){
+  clearBubbles();const r=rounds[roundIdx];round={...r,popped:0,misses:0,spawnT:0,done:false};app='play';drawTask();drawRounds();
+  if(r.type==='find'){
+    // 3 bubbles (4 from level 5) with different counts, one of them the answer
+    const k=level>=5?4:3,top=MAXN[level],set=new Set([r.n]);while(set.size<k){const c=1+Math.floor(Math.random()*Math.max(top,k));set.add(clamp(c,1,10))}
+    const counts=[...set].sort(()=>Math.random()-0.5),kind=Math.floor(Math.random()*FRIENDS.length);
+    const span=Math.min(viewW-8,k*bubbleRadius(6)*2.6),x0=-viewW/2+6.5+(viewW-8-span)/2+span/(2*k)-0.6;
+    counts.forEach((c,i)=>{const b=makeBubble(c,kind,x0+i*span/k,-0.4+(i%2?0.6:-0.2));b.delay=i*0.35})
+  }
+  setTimeout(instruct,400);
+}
+function roundWon(at){
+  round.done=true;K.sfx.yay();K.confetti(at?at.x:null,at?at.y:null);K.say('great');bubbloHop=1;
+  roundIdx++;drawRounds();
+  setTimeout(()=>{if(roundIdx>=rounds.length)levelWon();else{clearBubbles();setTimeout(startRound,300)}},1700);
+}
+function levelWon(){
+  const pr=progress();pr.stars[level]=true;pr.unlocked=Math.max(pr.unlocked,Math.min(10,level+1));K.saveProgress();
+  clearBubbles();$('reward').hidden=false;K.sfx.twinkle();K.confetti(null,null,120);K.say('star');
+  setTimeout(()=>{$('reward').hidden=true;showMap()},3000);
+}
+// Taps: generous hit areas, anywhere inside the bubble or a little outside.
+function onTap(e){
+  if(app!=='play'||paused||!round||round.done)return;
+  const x=e.clientX,y=e.clientY;let best=null,bd=1e9;
+  for(const b of bubbles){if(b.state==='gone'||b.g.scale.x<0.5)continue;const c=screenOf(b.g.position),edge=screenOf(b.g.position.clone().add(new THREE.Vector3(b.r,0,0)));const rpx=Math.max(44,Math.abs(edge.x-c.x))*1.15,d=Math.hypot(x-c.x,y-c.y);if(d<rpx&&d<bd){bd=d;best=b}}
+  if(!best)return;idleT=0;
+  if(round.type==='pop'){round.popped++;const n=round.popped;popBubble(best);K.sfx.count(n);K.say(K.num(n));drawTask();if(n>=round.n)roundWon({x,y})}
+  else{
+    if(best.count===round.n){popBubble(best);for(const b of bubbles)b.state='leave';roundWon({x,y})}
+    else{round.misses++;best.wob=1;K.sfx.soft();K.say('tryAgain');
+      if(round.misses>=2)setTimeout(()=>hintCount(),900)}
+  }
+}
+/** Hint: the right bubble glows and Bubblo counts its friends one by one. */
+function hintCount(){const b=bubbles.find(b=>b.count===round.n&&b.state!=='gone');if(!b||round.done)return;b.glow=1;K.say('countWithMe');
+  let i=0;const next=()=>{if(round.done||i>=b.friends.length){if(!round.done)K.say('thisOne');return}const f=b.friends[i++];f.userData.hop=1;K.sfx.count(i);K.say(K.num(i));setTimeout(next,750)};setTimeout(next,1100)}
+renderer.domElement.addEventListener('pointerdown',onTap);
+$('home').onclick=()=>{K.sfx.tap();K.stopVoice();showMap()};
+$('again').onclick=()=>{K.sfx.tap();if(round)instruct()};
+$('play').onclick=()=>{K.sfx.tap();startLevel(Math.min(10,progress().unlocked))};
+$('startBtn').onclick=()=>{$('tapStart').hidden=true;K.start();showMap()};
+
+// ================= Animation loop =================
+let last=performance.now(),time=0;
+function frame(t){
+  requestAnimationFrame(frame);const dt=Math.min(0.05,(t-last)/1000);last=t;if(paused)return;time+=dt;const calm=R()?0.4:1;
+  // Bubblo bobs, wags the tail and hops when talking
+  bubbloHop=Math.max(0,bubbloHop-dt*1.2);const u=bubblo.userData;
+  bubblo.position.y=-viewH/2+2.9+Math.sin(time*1.4)*0.15*calm+Math.sin(bubbloHop*Math.PI)*0.5*calm;
+  u.tail.rotation.y=Math.sin(time*2.2)*0.35*calm;u.fin.rotation.z=Math.sin(time*3)*0.3*calm;u.body.scale.y=1+Math.sin(bubbloHop*Math.PI*2)*0.05;
+  for(const w of weeds)w.segs.forEach((s,i)=>{s.rotation.z=Math.sin(time*1.1+w.ph+i*0.6)*0.12*calm});
+  for(const s of fizz){s.position.y+=dt*(0.6+s.scale.x*3)*calm;s.position.x+=Math.sin(time+s.position.y)*0.003;if(s.position.y>viewH/2+1)s.position.y=-viewH/2}
+  rays.forEach((m,i)=>{m.material.opacity=0.3+Math.sin(time*0.5+i)*0.15});
+  // POP rounds: Bubblo keeps blowing bubbles (at most 6 at a time)
+  if(app==='play'&&round&&round.type==='pop'&&!round.done){round.spawnT-=dt;
+    if(round.spawnT<=0&&bubbles.length<6){round.spawnT=R()?2.2:1.4;const sp=bubblo.position.clone().add(new THREE.Vector3(0.9,1.9,0.4));const b=makeBubble(1,Math.floor(Math.random()*FRIENDS.length),sp.x,sp.y);b.home.copy(freeSpot(b.r));b.travel=true;bubbloHop=Math.max(bubbloHop,0.5);K.sfx.tap()}}
+  // Say the instruction again if nothing happens for a while
+  if(app==='play'&&round&&!round.done){idleT+=dt;if(idleT>10){instruct();for(const b of bubbles)b.glow=0.6}}
+  for(const b of[...bubbles]){b.t+=dt;
+    if(b.delay>0){b.delay-=dt;continue}
+    const target=b.state==='leave'?0.01:b.r*(1+Math.sin(b.t*2+b.ph)*0.03*calm);
+    const sc=b.g.scale.x+(target-b.g.scale.x)*Math.min(1,dt*(b.state==='leave'?8:5));b.g.scale.setScalar(sc);
+    if(b.state==='leave'&&sc<0.05){removeBubble(b);continue}
+    if(b.travel){// glide out from Bubblo's spout, then settle and bob
+      const d=b.home.clone().sub(b.g.position);if(d.length()<0.05)b.travel=false;else b.g.position.addScaledVector(d,Math.min(1,dt*(R()?1.2:1.8)))}
+    else{b.g.position.y=b.home.y+Math.sin(b.t*1.2+b.ph)*0.25*calm;b.g.position.x=b.home.x+Math.sin(b.t*0.7+b.ph)*0.12*calm}
+    if(b.wob>0){b.wob=Math.max(0,b.wob-dt*1.6);b.g.rotation.z=Math.sin(b.wob*20)*0.18*b.wob}
+    if(b.glow>0){b.glow=Math.max(0,b.glow-dt*0.15);b.g.children[0].material.emissive=new THREE.Color('#ffe27a').multiplyScalar(b.glow*0.6*(0.6+0.4*Math.sin(time*6)))}
+    for(const f of b.friends){const ud=f.userData;f.position.y=ud.base.y+Math.sin(time*2+ud.ph)*0.03*calm;f.rotation.y=Math.sin(time*1.5+ud.ph)*0.3*calm;
+      if(ud.hop>0){ud.hop=Math.max(0,ud.hop-dt*2);f.position.y+=Math.sin(ud.hop*Math.PI)*0.25}}
+  }
+  for(let i=swimmers.length-1;i>=0;i--){const s=swimmers[i];s.t+=dt;s.o.position.addScaledVector(s.v,dt);if(s.drop){s.o.material.opacity=1-s.t*2;if(s.t>0.5){scene.remove(s.o);swimmers.splice(i,1)}}
+    else{s.o.rotation.y+=dt*3;s.o.position.y+=Math.sin(s.t*6)*0.01;if(s.t>3){scene.remove(s.o);swimmers.splice(i,1)}}}
+  camera.position.x=Math.sin(time*0.2)*0.15*calm;camera.lookAt(0,0,0);
+  renderer.render(scene,camera);
+}
+resize();requestAnimationFrame(frame);
+window.BUBBLO={get app(){return app},get round(){return round},bubbles,startLevel,showMap,screenOf,makeBubble,clearBubbles,K};// test hook
+</script>
+</body>
+</html>

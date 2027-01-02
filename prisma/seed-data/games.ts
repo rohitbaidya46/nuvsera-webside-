@@ -147,6 +147,31 @@ export const ORIGINALS: GameSeed[] = [
     tags: ["fps", "first person", "city", "bots", "aim training"],
     releasedAt: "2027-01-01",
   },
+  {
+    slug: "kids-zone",
+    title: "Kids Zone: Bubblo's Bubble Zoo",
+    description:
+      "A free 3D counting game for ages 3 to 6 in the Nuvsera Kids Zone. Bubblo the whale blows big bubbles full of sea friends: pop them and count along, then find the bubble with the right number of friends. No reading needed: every step is spoken in English, Hindi or Bengali and shown with big pictures. There are no ads, purchases, chat or logins, and no data is collected.",
+    instructions:
+      "Tap the green play button. Bubblo says what to do and the card at the top shows it with a number and dots. Pop rounds: tap any bubbles and count along. Find rounds: tap the bubble with the right number of friends. There is no losing and no timer; after two tries Bubblo counts with your child and the right bubble glows. Every level ends with a star. Grown-ups: hold the lock button for 3 seconds for sound, music, language, a break reminder, reduced motion and resetting stars.",
+    controls: [
+      { keys: "Tap / click", action: "Pop a bubble or choose one" },
+      { keys: "🔊 button", action: "Hear the instruction again" },
+      { keys: "🏠 button", action: "Back to the level map" },
+      { keys: "Hold 🔒 for 3 s", action: "Parent settings (with a maths question)" },
+    ],
+    developer: "Nuvsera Technology",
+    category: "kids",
+    categories: ["kids", "puzzle", "3d"],
+    playUrl: "/games/kids-zone",
+    thumbnailUrl: "/images/games/kids-zone.jpg",
+    mobile: true,
+    orientation: "ANY",
+    featured: true,
+    featuredRank: 5,
+    tags: ["kids", "counting", "numbers", "learning", "preschool", "no ads"],
+    releasedAt: "2027-01-02",
+  },
 ];
 
 /** Placeholder entries (invented titles, no real game). Local development only. */
