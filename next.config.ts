@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const GAME_SLUGS = ["neon-rush", "indian-fire", "ridge-rush"];
+const GAME_SLUGS = ["neon-rush", "indian-fire", "ridge-rush", "rcm"];
 
 const nextConfig: NextConfig = {
   // NEXT_OUTPUT=standalone is set by the Dockerfile; Vercel uses its own output.

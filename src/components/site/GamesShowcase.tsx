@@ -33,6 +33,15 @@ export const GAMES = [
     text: "Climb endless hills in 5 worlds, flip in the air for bonus coins and keep the fuel tank topped up. Unlock 6 vehicles, upgrades and characters.",
     modes: ["Endless hill climb, levels and a daily challenge", "6 vehicles and characters to unlock", "Online race for up to 4"],
   },
+  {
+    slug: "rcm",
+    title: "RCM",
+    name: "RCM",
+    genre: "First-person shooter · browser demo",
+    image: "/images/games/rcm.jpg",
+    text: "An early look at the RCM shooter we are building in Unreal Engine 5. Sprint, slide and mantle down a city street, aim down sights and control the recoil of the Corvex AR-7.",
+    modes: ["Practice range with targets at 10 to 75 m", "Bot Skirmish: waves of bots that shoot back", "Keyboard and mouse, controller or touch"],
+  },
 ] as const;
 
 const MODE_ICONS = [Gamepad2, Users, Wifi];

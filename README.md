@@ -305,12 +305,13 @@ tests/smoke.ts        automated end-to-end smoke test
 
 > The `/games` page is now the **Nuvsera Games** portal (categories, rows of games, licensed network games to come). See [docs/GAMES_PORTAL.md](docs/GAMES_PORTAL.md) for its structure, database schema and roadmap.
 
-The site has a **Game Play** page at `/games` and a Game Play section on the home page. It shows three original games that run in the browser (two in 3D, one in 2D):
+The site has a **Game Play** page at `/games` and a Game Play section on the home page. It shows four original games that run in the browser (three in 3D, one in 2D):
 
 | Game | Page | Modes |
 | --- | --- | --- |
 | NEON RUSH (future city racer) | `/games/neon-rush` | Solo, 2 players on one screen, online race (2–4) |
 | INDIAN FIRE (island battle royale) | `/games/indian-fire` | Battle royale against 29 bots (plane drop, loot, shrinking zone), practice against bots, 2 players on one screen, online deathmatch (2–8) |
+| RCM (first-person shooter, browser demo) | `/games/rcm` | Practice range (targets at 10–75 m, mantle course, slide lane) and Bot Skirmish (waves of bots). Single player; the full online game is the Unreal project in `unreal/rcm` |
 | RIDGE RUSH (2D physics hill climb) | `/games/ridge-rush` | Endless hill climb in 5 worlds, levels, daily challenge, events; online race (2–4) through the Ridge Rush server on globalnftlegend.net |
 
 - **The games** are static files in `public/games/<slug>/index.html`, with shared files in `public/games/lib/`: three.js r128 (MIT), Google Fonts files under the SIL Open Font License (see `OFL.txt`) and `netplay.js` (the online lobby). They load nothing from other sites.

@@ -3,7 +3,7 @@
 A free browser-games portal inside the Nuvsera website: no download, and no login needed to play.
 It shows two kinds of games:
 
-- **Nuvsera Originals:** our own games, hosted on this site (NEON RUSH, INDIAN FIRE, RIDGE RUSH). They carry a "Nuvsera Original" badge.
+- **Nuvsera Originals:** our own games, hosted on this site (NEON RUSH, INDIAN FIRE, RIDGE RUSH, RCM). They carry a "Nuvsera Original" badge.
 - **Licensed network games:** imported from the publisher feeds of GameDistribution, GamePix and GameMonetize. Only from networks that have approved our publisher account, and always with the network's own embed, ad SDK and attribution.
 
 We never copy, scrape, re-host or iframe games from other portals.
