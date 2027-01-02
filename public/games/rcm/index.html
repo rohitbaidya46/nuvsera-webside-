@@ -66,6 +66,7 @@ input[type=range]{padding:0;min-height:32px;accent-color:var(--acc);width:100%;b
 .logo span{color:var(--acc)}
 .sub{color:var(--mute);margin:6px 0 20px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode.wide{grid-column:1/-1;min-height:0}
 .mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;min-height:110px;border-radius:12px}
 .mode b{font:700 20px "Chakra Petch",sans-serif;letter-spacing:.08em}
 .mode span{color:var(--mute);font-size:14px;line-height:1.4}
@@ -99,6 +100,28 @@ table.keys td:first-child{color:var(--acc);font-weight:600;white-space:nowrap;wi
 body.touch #ammo{bottom:auto;top:12px;padding:4px 12px}body.touch #ammo .n{font-size:24px}
 body.touch #feed{top:84px;right:100px}body.touch #tip{bottom:auto;top:70px}body.touch #tSwap{top:96px}
 body.touch #vitals{min-width:170px}
+/* Online lobby (public/games/lib/netplay.js) */
+.np-lobby{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:16px;background:rgba(8,11,16,.88);overflow-y:auto}
+.np-card{width:min(460px,100%);background:rgba(18,24,33,.96);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:12px;text-align:center}
+.np-title{font-size:30px}.np-sub{font-size:20px;color:var(--acc)}.np-msg{color:var(--mute);margin:0}.np-err{color:#ff9b88}
+.np-or{color:var(--mute);font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:0}
+.np-field{display:grid;gap:4px;text-align:left;font-size:14px;color:var(--mute)}
+.np-field input,.np-code{background:#0d1117;cursor:text;font-size:16px}
+.np-code{flex:1;text-transform:uppercase;letter-spacing:.3em;text-align:center}
+.np-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.np-main{background:var(--acc);border-color:var(--acc);color:#1a1205;font-weight:700}
+.np-back{justify-self:center}.np-small{min-height:36px;font-size:13px}
+.np-codebox{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:var(--mute)}
+.np-codebox strong{font:700 32px "Chakra Petch",sans-serif;letter-spacing:.2em;color:#fff}
+.np-players,.np-results{list-style:none;padding:0;margin:0;display:grid;gap:6px;text-align:left}
+.np-players li,.np-results li{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border-radius:8px;padding:8px 12px}
+.np-results li{justify-content:space-between}.np-results li.np-you{outline:2px solid var(--acc)}
+.np-players small{margin-left:auto;color:var(--mute)}.np-dot{width:12px;height:12px;border-radius:50%;flex:none}
+#board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,92%);background:rgba(10,14,20,.9);border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#board h3{font-size:18px;letter-spacing:.1em;margin-bottom:6px}
+#board div div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--line);font-size:14px}
+#board .me{color:var(--acc);font-weight:600}
+#respawn{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font:700 22px "Chakra Petch",sans-serif;letter-spacing:.08em;text-shadow:0 2px 8px #000;text-align:center}
 @media (max-width:640px){.logo{font-size:48px}.modes{grid-template-columns:1fr}.set{grid-template-columns:1fr 1fr 50px}}
 @media (pointer:coarse) and (orientation:portrait){#rotate{display:grid}}
 </style>
@@ -119,6 +142,8 @@ body.touch #vitals{min-width:170px}
     <div id="vitals"><b><span>HEALTH</span><span id="hpN">100</span></b><div class="bar" id="hpBar"><i></i></div></div>
     <div id="ammo"><div class="w" id="wName">CORVEX AR-7</div><div class="n"><span id="mag">30</span><small id="res">/ 210</small></div></div>
     <pre id="debug" hidden></pre>
+    <div id="respawn" hidden></div>
+    <div id="board" hidden></div>
   </div>
   <div id="touch" hidden>
     <div id="joy" hidden><i></i></div>
@@ -139,6 +164,7 @@ body.touch #vitals{min-width:170px}
     <div class="modes">
       <button class="mode" id="goRange"><b>PRACTICE RANGE</b><span>Free play on a city street. Targets at 10, 25, 50 and 75 m, a mantle course and a slide lane. Nothing can hurt you.</span></button>
       <button class="mode" id="goSkirmish"><b>BOT SKIRMISH</b><span>Waves of bots push down the street and shoot back. Use cover, slide and aim. How many waves can you clear?</span></button>
+      <button class="mode wide" id="goOnline"><b>ONLINE TEAM DEATHMATCH</b><span>Play with friends: make a room, share its code, and fight Cobalt against Ember. Up to 8 players; the first team to 30 kills wins.</span></button>
     </div>
     <div class="row">
       <button id="openControls">Controls</button>
@@ -165,6 +191,7 @@ body.touch #vitals{min-width:170px}
       <tr><td>1 / 2 / Q / wheel</td><td>Switch weapon</td></tr>
       <tr><td>F</td><td>Inspect weapon</td></tr>
       <tr><td>Esc</td><td>Pause</td></tr>
+      <tr><td>Tab</td><td>Scoreboard (online)</td></tr>
       <tr><td>` (backquote)</td><td>Debug panel</td></tr>
       <tr><td>Phone</td><td>Left thumb moves (push far up to sprint), drag on the right to look, buttons for the rest. Play sideways.</td></tr>
     </table>
@@ -201,6 +228,7 @@ body.touch #vitals{min-width:170px}
       <button id="pControls">Controls</button>
       <button id="pSettings">Settings</button>
       <button id="restart">Restart</button>
+      <button id="leaveMatch" hidden>Leave match</button>
       <button id="quit">Main menu</button>
     </div>
     <p class="note" id="pauseNote">Click Resume to lock the mouse again.</p>
@@ -215,9 +243,11 @@ body.touch #vitals{min-width:170px}
   </div>
 </section>
 
+<div id="lobbyMount"></div>
 <div id="rotate"><div><h2>Turn your phone sideways</h2><p style="color:var(--mute)">RCM plays in landscape.</p></div></div>
 
 <script src="/games/lib/three/three.min.js"></script>
+<script src="/games/lib/netplay.js"></script>
 <script>
 'use strict';
 /* =====================================================================================
@@ -228,8 +258,9 @@ body.touch #vitals{min-width:170px}
  * sprint 6.6, slide boost 2.6 for 0.85 s, mantle up to 2.3 m), the same Corvex AR-7
  * stats (750 RPM, 30+1, 30 -> 22 damage from 25 to 50 m, head x1.4) and the same
  * 24-step recoil pattern with an 8-step loop and 70 % recovery.
- * This demo is single player, so everything runs in the browser; the online game keeps
- * hit registration on the server.
+ * Practice Range and Bot Skirmish run in the browser. Online Team Deathmatch uses the game
+ * server (game-server/server.mjs): it owns teams, health, kills, score and respawns, and
+ * checks every reported hit before it counts.
  * ===================================================================================== */
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, D2R=Math.PI/180;
@@ -649,7 +680,7 @@ function humanoid(suit,vest){
   const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-0.12,0.9,0);legR.position.set(0.12,0.9,0);
   part(legL,0.17,0.9,0.2,0,-0.45,0,sm);part(legR,0.17,0.9,0.2,0,-0.45,0,sm);part(legL,0.18,0.12,0.28,0,-0.86,-0.04,dark);part(legR,0.18,0.12,0.28,0,-0.86,-0.04,dark);
   const body=new THREE.Group();body.position.y=0.9;g.add(legL,legR,body);
-  part(body,0.44,0.62,0.26,0,0.33,0,sm);part(body,0.46,0.42,0.3,0,0.4,0,vm_);
+  part(body,0.44,0.62,0.26,0,0.33,0,sm);part(body,0.46,0.42,0.3,0,0.4,0,vm_).userData.vest=true;
   const head=new THREE.Group();head.position.y=0.72;body.add(head);part(head,0.2,0.24,0.22,0,0.02,0,skin);part(head,0.24,0.14,0.26,0,0.12,0,dark);part(head,0.2,0.06,0.02,0,0.02,-0.115,dark);
   const arms=new THREE.Group();arms.position.set(0,0.56,0);body.add(arms);
   const aL=part(arms,0.13,0.13,0.44,-0.2,-0.08,-0.2,sm);aL.rotation.x=0.2;const aR=part(arms,0.13,0.13,0.44,0.2,-0.08,-0.12,sm);aR.rotation.x=0.1;
@@ -747,10 +778,13 @@ function fireOnce(){
   const wh=castWorld(o,dir,400);let best=wh?wh.t:400,hitA=null,zone=null;
   for(const ac of actors){if(!ac.alive)continue;if(ac.p.distanceToSquared(o)>160000)continue;for(const h of actorHits(ac)){const t=raySphere(o,dir,h.c,h.r);if(t!==null&&t<best){best=t;hitA=ac;zone=h.zone}}}
   const end=o.clone().addScaledVector(dir,best);
-  if(hitA){const head=zone==='head',mul=head?w.head:zone==='limb'?w.limb:1,dmg=Math.round(damageAt(w,best)*mul);const killed=damageActor(hitA,dmg,head);
+  if(hitA&&hitA.remote){// Online: the server checks the hit and sends back the damage ('hp').
+    NET.lobby.send({t:'hit',target:hitA.remote,w:w.id,zone,at:[+end.x.toFixed(2),+end.y.toFixed(2),+end.z.toFixed(2)]});W.hits++;puff(end,'#c44',0.2,0.2)}
+  else if(hitA){const head=zone==='head',mul=head?w.head:zone==='limb'?w.limb:1,dmg=Math.round(damageAt(w,best)*mul);const killed=damageActor(hitA,dmg,head);
     W.hits++;game_.hits++;if(head)W.heads++;showHit(killed,head);if(S.numbers)dmgNumber(end,dmg,head);SFX.hit(head);if(killed)SFX.kill();puff(end,'#c44',0.25,0.25)}
   else if(wh){const n=boxNormal(end,wh.b);decal(end,n);puff(end.clone().addScaledVector(n,0.05),'#d8d2c4',0.22,0.35)}
   // Tracer every third shot, from roughly the muzzle
+  if(mode==='online'&&W.shots%2===0)NET.lobby.send({t:'fx',k:'shot',from:[o.x,o.y-0.15,o.z].map(v=>+v.toFixed(2)),to:[end.x,end.y,end.z].map(v=>+v.toFixed(2))});
   if(W.shots%3===0){const mz=o.clone().addScaledVector(rightOf(P.yaw),0.12*(1-W.aim)).add(V3(0,-0.1*(1-W.aim),0)).addScaledVector(dir,0.6);tracer(mz,end,'#ffe2a0')}
   // Recoil: the pattern moves the view; 70 % of what you don't pull down comes back after you stop.
   const idx=patternIndex(W.shot,w.pattern.length,w.loop),k=w.pattern[idx],noise=1+(Math.random()*0.14-0.07),adsK=lerp(1,0.8,W.aim)*(P.crouch&&P.slide<=0?0.85:1);
@@ -834,7 +868,9 @@ function updateHud(dt){
   if(tipT>0){tipT-=dt;if(tipT<=0)hud.tip.style.opacity=0}
   hud.reloadBar.hidden=!W.reload;if(W.reload)hud.reloadBar.firstChild.style.width=(W.reload.t/W.reload.dur*100)+'%';
   for(let i=feedItems.length-1;i>=0;i--)if(now-feedItems[i].at>5){feedItems.splice(i,1);renderFeed()}
-  if(mode==='range'){const acc=W.shots?Math.round(W.hits/W.shots*100):0;hud.top.innerHTML=`PRACTICE RANGE<small>Shots ${W.shots} · hits ${W.hits} (${acc}%) · headshots ${W.heads}</small>`}
+  if(mode==='online'){const sc=NET.teams,left=Math.max(0,Math.ceil((NET.endsAt-now))),mm=Math.floor(left/60),ss=String(left%60).padStart(2,'0');
+    hud.top.innerHTML=`<span style="color:${TEAM_COL[0]}">COBALT ${sc[0]}</span> · <span style="color:${TEAM_COL[1]}">${sc[1]} EMBER</span><small>${mm}:${ss} left · first to ${NET.limit} · you are ${TEAM_NAME[NET.team]}</small>`}
+  else if(mode==='range'){const acc=W.shots?Math.round(W.hits/W.shots*100):0;hud.top.innerHTML=`PRACTICE RANGE<small>Shots ${W.shots} · hits ${W.hits} (${acc}%) · headshots ${W.heads}</small>`}
   else{hud.top.innerHTML=`WAVE ${game_.wave} · SCORE ${game_.score}<small>Bots left ${game_.toSpawn+game_.alive} · downed ${game_.kills}</small>`}
   updateNums(dt);
   if(!hud.debug.hidden){const hs=Math.hypot(P.v.x,P.v.z);hud.debug.textContent=`fps ${fps.toFixed(0)}\nspeed ${hs.toFixed(2)} m/s\nstate ${P.mantle?'mantle':P.slide>0?'slide':P.crouch?'crouch':P.sprint?'sprint':'walk'}${P.ground?'':' (air)'}\nspread ${sp.toFixed(2)}°\npos ${P.p.x.toFixed(1)} ${P.p.y.toFixed(2)} ${P.p.z.toFixed(1)}\nshot ${W.shot} recoil ${W.recoilAcc.p.toFixed(2)}`}
@@ -872,33 +908,112 @@ function onPlayerDown(){
 }
 function updateActors(dt){
   for(const a of actors){
-    if(a.alive){
+    if(a.remote)netPose(a);
+    else if(a.alive){
       if(a.bot)botThink(a,dt);
       else if(a.strafe){const t=now*a.strafeSpeed/a.strafe;a.p.x=a.home.x+Math.sin(t)*a.strafe;a.v.x=Math.cos(t)*a.strafeSpeed}
       if(!a.bot&&a.hp<a.maxHp&&a.flash<=0&&Math.random()<dt*0.2){}
-    }else{a.downT+=dt;if(!a.bot&&a.downT>2){a.alive=true;a.hp=a.maxHp;a.bar.visible=true;drawHp(a)}}
+    }
+    if(!a.alive){a.downT+=dt;if(!a.bot&&!a.remote&&a.downT>2){a.alive=true;a.hp=a.maxHp;a.bar.visible=true;drawHp(a)}}
     // Pose the model
     const md=a.model,u=md.userData;md.position.copy(a.p);md.rotation.y=a.yaw;
     const k=a.h/M.hStand;u.body.position.y=0.9*k;u.legL.position.y=u.legR.position.y=0.9*k;u.legL.scale.y=u.legR.scale.y=k;
     const sp=Math.hypot(a.v.x,a.v.z),sw=Math.sin(now*9)*clamp(sp/3,0,1)*0.6;u.legL.rotation.x=sw;u.legR.rotation.x=-sw;
     const fall=a.alive?0:Math.min(1,a.downT*3);md.rotation.x=-fall*Math.PI/2*0.95;md.position.y=a.p.y+fall*0.15;
     if(a.flash>0){a.flash-=dt;md.traverse(o=>{if(o.isMesh)o.material.emissive&&o.material.emissive.setHex(0x773322)})}else if(a.flash>-1){a.flash=-1;md.traverse(o=>{if(o.isMesh&&o.material.emissive)o.material.emissive.setHex(0)})}
-    a.bar.position.set(a.p.x,a.p.y+a.h+0.35,a.p.z);
+    a.bar.position.set(a.p.x,a.p.y+a.h+0.35,a.p.z);if(a.tag){a.tag.position.set(a.p.x,a.p.y+a.h+0.45,a.p.z);a.tag.visible=a.alive&&(a.team===NET.team||a.p.distanceTo(P.p)<30)}
   }
   if(mode==='skirmish')for(let i=actors.length-1;i>=0;i--){const a=actors[i];if(!a.alive&&a.downT>3){scene.remove(a.model,a.bar);actors.splice(i,1)}}
 }
+
+// ================= Online Team Deathmatch =================
+const TEAM_NAME=['Cobalt','Ember'],TEAM_COL=['#5b9bff','#ff7a3d'];
+// Start spots by team (the server picks the index). Cobalt starts in the plaza, Ember at the far end of the street.
+const SPAWNS=[[[-10,34],[-4,36],[4,36],[10,34],[0,30],[-14,28],[14,28]],[[-4,-86],[4,-86],[-10,-80],[10,-80],[0,-90],[-6,-74],[6,-74]]];
+const NET={lobby:null,active:false,team:0,teams:[0,0],limit:30,startAt:0,endsAt:0,sendT:0,remotes:new Map(),opts:null};
+function myName(){try{return localStorage.getItem('rcm.name')||''}catch(e){return ''}}
+function nameTag(text,col){const s=textSprite(text,0.32,col,'rgba(10,14,20,.55)');s.material.depthTest=true;return s}
+function remoteFor(id,info){let a=NET.remotes.get(id);
+  if(!a){a=addActor({x:0,y:-50,z:0,yaw:0});a.remote=id;a.snaps=[];a.bar.visible=false;a.model.visible=false;NET.remotes.set(id,a)}
+  const team=info.team??0;if(a.team!==team||a.name!==info.name){a.team=team;a.name=info.name;
+    a.model.traverse(o=>{if(o.isMesh&&o.userData.vest)o.material.color.set(TEAM_COL[team])});
+    if(a.tag)scene.remove(a.tag);a.tag=nameTag(info.name,TEAM_COL[team]);scene.add(a.tag)}
+  return a}
+function dropRemote(id){const a=NET.remotes.get(id);if(!a)return;scene.remove(a.model,a.bar);if(a.tag)scene.remove(a.tag);actors.splice(actors.indexOf(a),1);NET.remotes.delete(id)}
+/** Shows a remote player 100 ms in the past, between the two snapshots around that time. */
+function netPose(a){const s=a.snaps;if(!s.length)return;const t=performance.now()-100;
+  let i=s.length-1;while(i>0&&s[i-1].t>t)i--;const b=s[i],p=s[i-1]||b;
+  if(t>=b.t){const ex=Math.min(0.1,(t-b.t)/1000);a.p.set(b.x+b.vx*ex,b.y,b.z+b.vz*ex);a.yaw=b.yaw;a.h=b.h;a.v.set(b.vx,0,b.vz);}
+  else{const k=clamp((t-p.t)/Math.max(1,b.t-p.t),0,1);a.p.set(lerp(p.x,b.x,k),lerp(p.y,b.y,k),lerp(p.z,b.z,k));a.yaw=lerpAngle(p.yaw,b.yaw,k);a.h=lerp(p.h,b.h,k);a.v.set(b.vx,0,b.vz)}
+  a.model.visible=true}
+function spawnAt(idx){const list=SPAWNS[NET.team],s=list[idx%list.length];P.p.set(s[0]+(Math.random()-0.5),0.12,s[1]);P.v.set(0,0,0);P.yaw=NET.team===0?0:Math.PI;P.pitch=0;P.hp=100;P.alive=true;P.slide=0;P.mantle=null;P.crouch=false;P.h=M.hStand;
+  W.state={ar:{mag:31,reserve:210},p9:{mag:16,reserve:90}};W.reload=null;W.equip=0;W.aim=0;W.recover=null;W.recoilAcc={p:0,y:0};updateAmmo();$('respawn').hidden=true}
+function netUpdate(dt){
+  NET.sendT-=dt;if(NET.sendT<=0&&P.alive&&app!=='lobby'){NET.sendT=1/15;// 15 updates a second
+    NET.lobby.send({t:'st',x:+P.p.x.toFixed(2),y:+P.p.y.toFixed(2),z:+P.p.z.toFixed(2),yaw:+(P.yaw/D2R).toFixed(1),pitch:+(P.pitch/D2R).toFixed(1),h:+P.h.toFixed(2),w:W.cur==='p9'?1:0,a:W.aim>0.5?1:0,f:IN.fire?1:0,s:P.slide>0?1:0,vx:+P.v.x.toFixed(2),vz:+P.v.z.toFixed(2)})}
+  if(now<NET.startAt){const n=Math.ceil(NET.startAt-now);if(hud.banner.textContent!==String(n))banner(String(n),1.1)}
+  else if(NET.goPending){NET.goPending=false;banner('GO',1)}
+  if(!P.alive){const e=$('respawn');e.hidden=false}
+}
+function showBoard(on){const b=$('board');b.hidden=!on;if(!on||!NET.lobby)return;b.innerHTML='';
+  for(const t of[0,1]){const col=document.createElement('div');col.innerHTML=`<h3 style="color:${TEAM_COL[t]}">${TEAM_NAME[t].toUpperCase()} · ${NET.teams[t]}</h3>`;
+    [...NET.lobby.players.values()].filter(p=>(p.team??0)===t).sort((x,y)=>y.score-x.score).forEach(p=>{const r=document.createElement('div');if(p.id===NET.lobby.you)r.className='me';const n=document.createElement('span');n.textContent=p.name;const k=document.createElement('span');k.textContent=`${p.score} / ${p.deaths}`;r.append(n,k);col.appendChild(r)});b.appendChild(col)}}
+function netName(id){if(id===NET.lobby.you)return 'You';const p=NET.lobby.players.get(id);return p?p.name:'Someone'}
+function onNet(m){
+  const me=NET.lobby.you;
+  if(m.t==='st'){const a=NET.remotes.get(m.id)||(NET.lobby.players.has(m.id)?remoteFor(m.id,NET.lobby.players.get(m.id)):null);if(!a)return;
+    a.snaps.push({t:performance.now(),x:m.x,y:m.y,z:m.z,yaw:m.yaw*D2R,h:m.h,vx:m.vx,vz:m.vz});if(a.snaps.length>20)a.snaps.shift();return}
+  if(m.t==='hp'){
+    if(m.id===me){const before=P.hp;P.hp=m.hp;P.lastHurt=now;if(m.hp<before){SFX.hurt();flashHurt();const r=NET.remotes.get(m.by);if(r)showDir(r.p)}}
+    else if(m.by===me){const r=NET.remotes.get(m.id);const head=m.zone==='head';showHit(m.hp<=0,head);SFX.hit(head);if(S.numbers&&r)dmgNumber(V3(r.p.x,r.p.y+(head?r.h*0.92:r.h*0.65),r.p.z),m.dmg,head);W.heads+=head?1:0}
+    return}
+  if(m.t==='kill'){const k=netName(m.killer),v=netName(m.victim);addFeed(`${k} ${m.head?'⊕ headshot':'›'} ${v}`);
+    if(m.victim===me){P.alive=false;P.hp=0;$('respawn').hidden=false;$('respawn').textContent=`Taken down by ${k}. Back in 3 s`;W.reload=null}
+    else{const r=NET.remotes.get(m.victim);if(r){r.alive=false;r.downT=0}}
+    if(m.killer===me){SFX.kill();showHit(true,m.head)}return}
+  if(m.t==='alive'){if(m.id===me)spawnAt(m.spawn||0);else{const r=NET.remotes.get(m.id);if(r){r.alive=true;r.snaps=[]}}return}
+  if(m.t==='fx'&&m.k==='shot'){const a=V3(...m.from),b=V3(...m.to);tracer(a,b,'#ffb08a');SFX.shot('bot',a.distanceTo(P.p));return}
+  if(m.t==='left'){dropRemote(m.id);return}
+}
+function netRoom(m){NET.teams=m.teams||[0,0];const mine=m.players.find(p=>p.id===NET.lobby.you);if(mine)NET.team=mine.team??0;
+  for(const id of[...NET.remotes.keys()])if(!m.players.some(p=>p.id===id))dropRemote(id);
+  if(mode==='online')for(const p of m.players)if(p.id!==NET.lobby.you)remoteFor(p.id,p);
+  if(!$('board').hidden)showBoard(true)}
+function netStart(m){
+  audio();mode='online';clearActors();NET.remotes.clear();NET.active=true;NET.limit=m.limit||30;NET.startAt=now+(m.in||0)/1000;NET.endsAt=now+(m.ends||0)/1000;NET.goPending=(m.in||0)>0;NET.teams=[0,0];
+  for(const p of NET.lobby.players.values()){if(p.id===NET.lobby.you)NET.team=p.team??0;else remoteFor(p.id,p)}
+  W.shots=W.hits=W.heads=0;W.cur='ar';W.anim.reset();spawnAt(m.spawn||0);feedItems.length=0;renderFeed();
+  showScreen(null);$('hud').hidden=false;app='run';updateTouchVis();lockPointer();
+  banner(TEAM_NAME[NET.team].toUpperCase()+' TEAM',2);tip(NET.team===0?'You start in the plaza. Ember comes from the far end of the street.':'You start at the far end. Cobalt holds the plaza.',5)}
+function netResults(m){
+  const t=m.teams||NET.teams,win=m.winner;NET.opts.rules=(win===-1?'Draw':`${TEAM_NAME[win]} wins`)+` ${t[0]} – ${t[1]}`+(m.why==='time'?' (time up)':'')+'. The host can start a rematch.';
+  app='lobby';mode='online-lobby';$('hud').hidden=true;$('respawn').hidden=true;$('board').hidden=true;unlockPointer();updateTouchVis();
+  for(const id of[...NET.remotes.keys()])dropRemote(id);NET.lobby.showResults()}
+function openOnline(code){
+  if(!window.NetPlay){tip('Online play could not load. Refresh the page.',4);return}
+  if(!NET.lobby){NET.opts={game:'rcm',mount:$('lobbyMount'),
+    getName:()=>myName()||('Player'+(100+Math.floor(Math.random()*900))),setName:v=>{try{localStorage.setItem('rcm.name',String(v).slice(0,16))}catch(e){}},
+    colorOf:p=>TEAM_COL[p.team??0],describe:p=>TEAM_NAME[p.team??0],
+    rules:'Team Deathmatch: Cobalt against Ember, first team to 30 kills or the most kills after 8 minutes. Teams are balanced as players join.',
+    formatResult:r=>`${TEAM_NAME[r.team??0]} · ${r.score} kills · ${r.deaths} deaths`,
+    onStart:netStart,onRoom:netRoom,onMessage:onNet,onResults:netResults,
+    onClose:()=>toMenu(),onDisconnect:()=>{if(mode==='online'){toMenu();tip('Lost the connection to the game server.',4)}}};
+    if(!myName())NET.opts.setName(NET.opts.getName());
+    NET.lobby=NetPlay.lobby(NET.opts)}
+  audio();mode='online-lobby';app='lobby';showScreen(null);$('hud').hidden=true;NET.lobby.open(code)}
+function leaveMatch(){NET.lobby.send({t:'leave'});for(const id of[...NET.remotes.keys()])dropRemote(id);mode='online-lobby';app='lobby';showScreen(null);$('hud').hidden=true;$('respawn').hidden=true;updateTouchVis();NET.lobby.open()}
 
 // ================= Input =================
 const keys=new Set();
 function bindKey(e,down){
   if(app!=='run'){if(down&&e.code==='Escape'&&app==='paused'){}return}
   const c=e.code;
-  if(['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ShiftRight','ControlLeft','KeyC'].includes(c))e.preventDefault();
+  if(['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ShiftRight','ControlLeft','KeyC','Tab'].includes(c))e.preventDefault();
   if(down&&keys.has(c))return;if(down)keys.add(c);else keys.delete(c);
   IN.mz=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
   IN.mx=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);
   IN.sprint=keys.has('ShiftLeft')||keys.has('ShiftRight');
-  if(!down){if(c==='KeyC'||c==='ControlLeft')crouchReleased();return}
+  if(!down){if(c==='KeyC'||c==='ControlLeft')crouchReleased();if(c==='Tab')showBoard(false);return}
   switch(c){
     case'Space':P.jumpBuf=M.jumpBuffer;break;
     case'KeyC':case'ControlLeft':crouchPressed();break;
@@ -906,6 +1021,7 @@ function bindKey(e,down){
     case'Digit1':switchWeapon('ar');break;case'Digit2':switchWeapon('p9');break;case'KeyQ':switchWeapon(W.cur==='ar'?'p9':'ar');break;
     case'KeyF':if(!W.reload&&W.aim<0.1)W.inspect={t:0};break;
     case'Backquote':hud.debug.hidden=!hud.debug.hidden;break;
+    case'Tab':e.preventDefault();if(mode==='online')showBoard(true);break;
     case'Escape':pause();break;
   }
 }
@@ -957,15 +1073,15 @@ function pollPad(dt){const pads=navigator.getGamepads?navigator.getGamepads():[]
 // ================= Screens =================
 const screens=['menu','controls','settings','pause','over'];let backTo='menu';
 function showScreen(id){for(const s of screens)$(s).hidden=s!==id}
-function pause(){if(app!=='run')return;app='paused';IN.fire=IN.aim=false;keys.clear();IN.mx=IN.mz=0;IN.sprint=false;unlockPointer();$('pauseNote').hidden=isTouch;showScreen('pause');updateTouchVis()}
+function pause(){if(app!=='run')return;$('restart').hidden=mode==='online';$('leaveMatch').hidden=mode!=='online';app='paused';IN.fire=IN.aim=false;keys.clear();IN.mx=IN.mz=0;IN.sprint=false;unlockPointer();$('pauseNote').hidden=isTouch;showScreen('pause');updateTouchVis()}
 function resume(){app='run';showScreen(null);updateTouchVis();lockPointer()}
-function toMenu(){app='menu';mode='menu';clearActors();$('hud').hidden=true;showScreen('menu');updateTouchVis();showBest();unlockPointer()}
+function toMenu(){if(NET.lobby)NET.lobby.close();NET.active=false;app='menu';mode='menu';clearActors();$('respawn').hidden=true;$('board').hidden=true;$('hud').hidden=true;showScreen('menu');updateTouchVis();showBest();unlockPointer()}
 function showBest(){let b=0;try{b=+localStorage.getItem('rcm.best')||0}catch(e){}$('best').textContent=b?`Your best Bot Skirmish score: ${b}.`:''}
 $('goRange').onclick=()=>{SFX.ui();startMode('range')};$('goSkirmish').onclick=()=>{SFX.ui();startMode('skirmish')};
 $('openControls').onclick=()=>{backTo='menu';showScreen('controls')};$('openSettings').onclick=()=>{backTo='menu';showScreen('settings')};
 $('pControls').onclick=()=>{backTo='pause';showScreen('controls')};$('pSettings').onclick=()=>{backTo='pause';showScreen('settings')};
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>showScreen(backTo));
-$('resume').onclick=resume;$('restart').onclick=()=>startMode(mode);$('quit').onclick=toMenu;$('again').onclick=()=>startMode('skirmish');$('overMenu').onclick=toMenu;
+$('resume').onclick=resume;$('leaveMatch').onclick=leaveMatch;$('goOnline').onclick=()=>{SFX.ui();openOnline()};$('restart').onclick=()=>startMode(mode);$('quit').onclick=toMenu;$('again').onclick=()=>startMode('skirmish');$('overMenu').onclick=toMenu;
 function muteLabel(){$('muteBtn').textContent=S.mute?'Sound off':'Sound on';$('muteBtn').setAttribute('aria-pressed',S.mute)}
 $('muteBtn').onclick=()=>{S.mute=!S.mute;saveS();setVolume();muteLabel()};
 function bindRange(id,key,fmt){const el=$(id),out=$('o'+id.slice(1));el.value=S[key];const show=()=>out.textContent=fmt(+el.value);show();el.oninput=()=>{S[key]=+el.value;show();saveS();if(key==='fov'){}if(key==='vol')setVolume()}}
@@ -980,7 +1096,7 @@ let last=performance.now(),acc=0;const STEP=1/120;
 function frame(t){
   requestAnimationFrame(frame);
   let dt=Math.min(0.05,(t-last)/1000);last=t;fps=lerp(fps,1/Math.max(dt,1e-3),0.05);
-  if(app==='run'||app==='over'){update(dt)}else{
+  if(app==='run'||app==='over'||(app==='paused'&&mode==='online')){if(app==='paused'){IN.fire=false;IN.mx=IN.mz=0}update(dt)}else{
     // Menu: slow fly-by of the street
     now+=dt;const a=now*0.05;camera.position.set(Math.sin(a)*8,6+Math.sin(a*0.7)*2,10+Math.cos(a)*18);camera.rotation.set(-0.12,Math.sin(a)*0.3,0);camera.fov=70;camera.updateProjectionMatrix();updateActors(dt)
   }
@@ -996,7 +1112,9 @@ function update(dt){
       // Pulling down against recoil uses up the part that would have recovered.
       if(IN.lookY>0&&W.recoilAcc.p>0)W.recoilAcc.p=Math.max(0,W.recoilAcc.p-IN.lookY)}
     IN.lookX=IN.lookY=0;P.pitch=clamp(P.pitch,-89*D2R,89*D2R);
-    acc+=dt;while(acc>=STEP){stepPlayer(STEP);acc-=STEP}
+    const frozen=mode==='online'&&now<NET.startAt;if(frozen){IN.fire=false;W.pressQueued=false}
+    acc+=dt;while(acc>=STEP){if(!frozen)stepPlayer(STEP);acc-=STEP}
+    if(mode==='online')netUpdate(dt);
     if(P.alive&&P.hp<100&&now-P.lastHurt>M.regenDelay)P.hp=Math.min(100,P.hp+M.regenRate*dt);
     updateWeapon(dt);updateActors(dt);if(mode==='skirmish')updateSkirmish(dt);updateFx(dt);
     // Camera: eye height eases on crouch; landing dip; slide tilt.
@@ -1011,8 +1129,9 @@ buildWorld();buildViewModels();applyQuality();setupRange();
 // Sky dome
 {const sky=new THREE.Mesh(new THREE.SphereGeometry(800,24,12),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,map:canvasTex(8,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3e6aa3');gr.addColorStop(0.45,'#8fb2d6');gr.addColorStop(0.52,'#e8c9a0');gr.addColorStop(1,'#c9a27a');g.fillStyle=gr;g.fillRect(0,0,w,h)},false)}));scene.add(sky)}
 requestAnimationFrame(frame);
+{const code=window.NetPlay?NetPlay.roomFromUrl():'';if(code)openOnline(code)}
 // Test hook (used by the automated browser test; harmless in normal play).
-window.RCM={sim(sec){for(let t=0;t<sec;t+=1/60)update(1/60)},IN,P,W,actors,boxes,game:game_,startMode,fireOnce,findMantle,patternIndex,damageAt,get mode(){return mode},get app(){return app}};
+window.RCM={NET,sim(sec){for(let t=0;t<sec;t+=1/60)update(1/60)},IN,P,W,actors,boxes,game:game_,startMode,fireOnce,findMantle,patternIndex,damageAt,get mode(){return mode},get app(){return app}};
 </script>
 </body>
 </html>

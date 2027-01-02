@@ -40,7 +40,7 @@ export const GAMES = [
     genre: "First-person shooter · browser demo",
     image: "/images/games/rcm.jpg",
     text: "An early look at the RCM shooter we are building in Unreal Engine 5. Sprint, slide and mantle down a city street, aim down sights and control the recoil of the Corvex AR-7.",
-    modes: ["Practice range with targets at 10 to 75 m", "Bot Skirmish: waves of bots that shoot back", "Keyboard and mouse, controller or touch"],
+    modes: ["Practice range with targets at 10 to 75 m", "Bot Skirmish: waves of bots that shoot back", "Online Team Deathmatch for up to 8 with a room code"],
   },
 ] as const;
 
