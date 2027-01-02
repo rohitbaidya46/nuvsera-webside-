@@ -311,7 +311,7 @@ The site has a **Game Play** page at `/games` and a Game Play section on the hom
 | --- | --- | --- |
 | NEON RUSH (future city racer) | `/games/neon-rush` | Solo, 2 players on one screen, online race (2–4) |
 | INDIAN FIRE (island battle royale) | `/games/indian-fire` | Battle royale against 29 bots (plane drop, loot, shrinking zone), practice against bots, 2 players on one screen, online deathmatch (2–8) |
-| Kids Zone: Bubblo's Bubble Zoo (ages 3–6) | `/games/kids-zone` | Counting 1–10 for young children. Spoken instructions (English, Hindi, Bengali), no reading, no losing, no timers. No ads, purchases, chat, logins, trackers or data collection; a parent gate (hold 3 s + a sum) protects settings and the way out; works offline |
+| Kids Zone (ages 3–6) | `/games/kids-zone` | Four learning games: Bubblo's Bubble Zoo (counting 1–10), Pip's Shape Garden (shapes), Dot's Colour Splash (colours, each with its own shape for colourblind children) and Lumo's Letter Lanterns (first letters in English, Hindi and Bengali). Spoken instructions (English, Hindi, Bengali), no reading, no losing, no timers. No ads, purchases, chat, logins, trackers or data collection; a parent gate (hold 3 s + a sum) protects settings and the way out; works offline |
 | RCM (first-person shooter, browser demo) | `/games/rcm` | Practice range (targets at 10–75 m, mantle course, slide lane) and Bot Skirmish (waves of bots). Single player; the full online game is the Unreal project in `unreal/rcm` |
 | RIDGE RUSH (2D physics hill climb) | `/games/ridge-rush` | Endless hill climb in 5 worlds, levels, daily challenge, events; online race (2–4) through the Ridge Rush server on globalnftlegend.net |
 

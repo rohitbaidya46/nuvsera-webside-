@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const GAME_SLUGS = ["neon-rush", "indian-fire", "ridge-rush", "rcm", "kids-zone"];
 // Games inside the Kids Zone, served at /games/kids-zone/<game>.
-const KIDS_GAMES = ["bubblo"];
+const KIDS_GAMES = ["bubblo", "shapes", "colours", "letters"];
 
 const nextConfig: NextConfig = {
   // NEXT_OUTPUT=standalone is set by the Dockerfile; Vercel uses its own output.

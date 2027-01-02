@@ -45,11 +45,11 @@ export const GAMES = [
   {
     slug: "kids-zone",
     title: "Kids Zone",
-    name: "Bubblo's Bubble Zoo",
-    genre: "Learning game for ages 3 to 6",
+    name: "Kids Zone",
+    genre: "Four learning games for ages 3 to 6",
     image: "/images/games/kids-zone.jpg",
-    text: "A safe corner of our games for young children. Count and pop bubbles with Bubblo the whale. Instructions are spoken in English, Hindi or Bengali, so no reading is needed.",
-    modes: ["Counting 1 to 10 over 10 gentle levels", "No ads, purchases, chat or data collection", "One-finger play on phones and tablets"],
+    text: "A safe corner of our games for young children: count with Bubblo the whale, match shapes with Pip the hedgehog, paint with Dot the chameleon and find letters with Lumo the firefly. Everything is spoken in English, Hindi or Bengali, so no reading is needed.",
+    modes: ["Numbers, shapes, colours and first letters", "No ads, purchases, chat or data collection", "One-finger play on phones and tablets"],
   },
 ] as const;
 

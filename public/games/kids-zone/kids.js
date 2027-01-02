@@ -74,8 +74,11 @@
     if (Array.isArray(t)) t = t[Math.floor(Math.random() * t.length)];
     if (key === 'pop' && n === 1) t = P.pop1;
     if (key === 'find' && n === 1) t = P.find1;
-    return String(t || '').replace('{n}', n != null ? K.num(n) : '');
+    return String(t || '').replace('{n}', n == null ? '' : typeof n === 'number' ? K.num(n) : String(n));
   };
+  /** Adds a game's own phrases: { en: {key: text}, hi: {...}, bn: {...} }. English is the fallback. */
+  K.addPhrases = function (more) { Object.keys(more).forEach(function (l) { PHRASES[l] = PHRASES[l] || {}; Object.assign(PHRASES[l], more[l]); }); };
+  K.lang = function () { return K.settings.lang; };
   K.num = function (n) { var P = PHRASES[K.settings.lang] || PHRASES.en; return P.nums[n] || String(n); };
   /** Speaks a phrase (or plain text) and returns the text. Calls done() when finished. */
   K.say = function (keyOrText, n, done) {

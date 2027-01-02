@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Dot's Colour Splash · Nuvsera Kids Zone</title>
+<meta name="description" content="Dot's Colour Splash: a free colours game for ages 3 to 6. Paint with Dot the chameleon and find the right balloon. Every colour has its own shape, so colourblind children can play too. No ads, no purchases, no data collection.">
+<link rel="canonical" href="/games/kids-zone/colours">
+<meta name="theme-color" content="#ffe9a8">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/games/lib/fonts/fonts.css">
+</head>
+<body style="background:#fff3cf">
+<script src="/games/lib/three/three.min.js"></script>
+<script src="/games/kids-zone/kids.js"></script>
+<script src="/games/kids-zone/kids-game.js"></script>
+<script>
+'use strict';
+/* Dot's Colour Splash: colours for ages 3-6. Original characters and art by Nuvsera.
+ * Two kinds of round:
+ *   PAINT  a white toy waits on the easel: "Paint it red!" -> tap the red paint pot.
+ *   FIND   balloons float up: "Find the blue balloon!" -> tap it and it floats away.
+ * Every colour ALWAYS carries the same white shape (red = circle, blue = square,
+ * yellow = triangle, green = star, orange = heart, purple = diamond), on the pots, the
+ * balloons and the instruction card, so colour is never the only clue.
+ *   Levels 1-3: red, blue, yellow · 4-6: + green, orange · 7-10: + purple, 4 choices
+ */
+const COLS=[
+  {id:'red',hex:'#e8483f',sym:'circle'},{id:'blue',hex:'#2f7fe0',sym:'square'},{id:'yellow',hex:'#ffd23a',sym:'triangle'},
+  {id:'green',hex:'#3fb85a',sym:'star'},{id:'orange',hex:'#ff8c2a',sym:'heart'},{id:'purple',hex:'#8e5be0',sym:'diamond'}];
+Kids.addPhrases({
+  en:{hiColours:'Hi! I am Dot! Let\u2019s paint!',paintIt:'Paint it {n}!',findBalloon:'Find the {n} balloon!',splash:'Splash!',
+      red:'red',blue:'blue',yellow:'yellow',green:'green',orange:'orange',purple:'purple'},
+  hi:{hiColours:'नमस्ते! मैं डॉट हूँ! चलो रंग भरें!',paintIt:'इसे {n} रंग से रंगो!',findBalloon:'{n} गुब्बारा ढूँढो!',splash:'छपाक!',
+      red:'लाल',blue:'नीला',yellow:'पीला',green:'हरा',orange:'नारंगी',purple:'बैंगनी'},
+  bn:{hiColours:'হ্যালো! আমি ডট! চলো রং করি!',paintIt:'এটাকে {n} রং করো!',findBalloon:'{n} বেলুনটা খোঁজো!',splash:'ছপাৎ!',
+      red:'লাল',blue:'নীল',yellow:'হলুদ',green:'সবুজ',orange:'কমলা',purple:'বেগুনি'},
+});
+const {rand,pick,shuffle}=KidsGame;const T=THREE;
+const TOYS=['balloon','star','heart','fish'];
+
+const G=KidsGame.create({
+  game:'colours',title:"Dot's Colour Splash",subtitle:'Colours · ages 3–6',mascot:'🦎',hello:'hiColours',
+  theme:{sky:['#ffe6a8','#fff3cf','#fffaf0'],ground:'#c6e07a',accent:'#e0702f'},
+  makeRound(L,i){
+    const pool=COLS.slice(0,L<4?3:L<7?5:6),k=L<7?3:4,target=pick(pool);
+    const choices=shuffle([target,...shuffle(pool.filter(c=>c!==target)).slice(0,k-1)]);
+    const type=i===0?'paint':i===1?'find':(L%2?'paint':'find');
+    return{type,target,choices,toy:pick(TOYS)};
+  },
+  startRound,instruct,tap,hint,clear,update,
+});
+const S=G.stage,K=G.K;
+
+// ---------------- Meadow studio ----------------
+const ground=new T.Mesh(new T.PlaneGeometry(90,30),S.mat('#b3db62'));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.scene.add(ground);
+const deco=new T.Group();S.scene.add(deco);
+const sunDisc=new T.Mesh(new T.CircleGeometry(1.6,32),new T.MeshBasicMaterial({color:'#fff1a8',fog:false}));S.scene.add(sunDisc);
+function tree(x,z){const g=new T.Group();const tr=new T.Mesh(new T.CylinderGeometry(0.2,0.3,1.6,8),S.mat('#b07a4a'));tr.position.y=0.8;g.add(tr);
+  const top=new T.Mesh(new T.SphereGeometry(1.2,14,10),S.mat(pick(['#8fd46a','#7cc95f','#9fdc7a'])));top.position.y=2.2;top.castShadow=true;g.add(top);g.position.set(x,0,z);deco.add(g)}
+// the easel holds the toy in PAINT rounds
+const easel=new T.Group();S.scene.add(easel);
+{const wood=S.mat('#c98f4e');for(const s of[-1,1]){const l=new T.Mesh(new T.BoxGeometry(0.18,5.2,0.18),wood);l.position.set(s*1.2,-0.6,-0.6);l.rotation.z=s*0.12;easel.add(l)}
+ const back=new T.Mesh(new T.BoxGeometry(0.18,4.4,0.18),wood);back.position.set(0,-0.8,-1.4);back.rotation.x=-0.3;easel.add(back);
+ const canvas=new T.Mesh(new T.BoxGeometry(3.4,3,0.12),S.mat('#fffdf6'));canvas.position.set(0,0.6,-0.5);canvas.castShadow=true;easel.add(canvas);
+ const shelf=new T.Mesh(new T.BoxGeometry(3.2,0.16,0.5),wood);shelf.position.set(0,-0.95,-0.35);easel.add(shelf)}
+
+// ---------------- Dot the chameleon (original character) ----------------
+const dot=new T.Group();S.scene.add(dot);
+const dotMat=new T.MeshPhongMaterial({color:'#5fcf6a',shininess:50,specular:'#333'});
+{
+  const body=new T.Mesh(new T.SphereGeometry(0.9,22,16),dotMat);body.scale.set(1.35,0.85,0.8);body.position.y=1.1;body.castShadow=true;dot.add(body);
+  const head=new T.Mesh(new T.SphereGeometry(0.65,22,16),dotMat);head.scale.set(1.15,0.95,0.9);head.position.set(1.25,1.45,0);head.castShadow=true;dot.add(head);
+  const crest=new T.Mesh(new T.ConeGeometry(0.35,0.55,12),dotMat);crest.position.set(0.9,2.0,0);crest.rotation.z=0.6;dot.add(crest);
+  const eyes=[];for(const s of[-1,1]){const t=new T.Mesh(new T.SphereGeometry(0.28,14,10),dotMat);t.position.set(1.45,1.7,s*0.45);dot.add(t);
+    const w=new T.Mesh(new T.SphereGeometry(0.2,12,10),S.mat('#ffffff'));w.position.set(0.08,0.02,s*0.12);t.add(w);const p=new T.Mesh(new T.SphereGeometry(0.11,10,8),S.mat('#1d2a44',true));p.position.set(0.12,0,s*0.06);w.add(p);eyes.push(p)}
+  const smile=new T.Mesh(new T.TorusGeometry(0.22,0.05,8,16,Math.PI),S.mat('#1d2a44'));smile.position.set(1.85,1.3,0.28);smile.rotation.set(0,0.9,Math.PI);dot.add(smile);
+  const belly=new T.Mesh(new T.SphereGeometry(0.7,16,12),S.mat('#fff3b0'));belly.scale.set(1.4,0.5,0.75);belly.position.set(0.1,0.78,0.15);dot.add(belly);
+  const tail=new T.Mesh(new T.TorusGeometry(0.45,0.16,10,24,Math.PI*1.6),dotMat);tail.position.set(-1.3,0.9,0);tail.rotation.z=0.5;dot.add(tail);
+  for(const[x,z]of[[0.6,0.5],[0.6,-0.5],[-0.6,0.5],[-0.6,-0.5]]){const l=new T.Mesh(new T.CylinderGeometry(0.12,0.14,0.6,8),dotMat);l.position.set(x,0.3,z);dot.add(l)}
+  dot.rotation.y=-0.5;dot.userData={head,tail,eyes};
+}
+let dotTarget=new T.Color('#5fcf6a');
+
+// ---------------- Symbols drawn on pots, balloons and the card ----------------
+function symbolTex(c){return S.tex(256,256,(g,w,h)=>{g.fillStyle=c.hex;g.fillRect(0,0,w,h);g.fillStyle='#ffffff';g.strokeStyle='#1d2a44';g.lineWidth=10;g.lineJoin='round';
+  const pts=KidsGame.shape2D(c.sym).getPoints(48);g.beginPath();pts.forEach((p,i)=>{const x=w/2+p.x*140,y=h/2-p.y*140;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill();g.stroke()})}
+const texCache={};const symFor=c=>texCache[c.id]||(texCache[c.id]=symbolTex(c));
+function swatchSVG(c){return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="'+c.hex+'" stroke="#1d2a44" stroke-width="4"/><g transform="translate(22 22) scale(.56)" fill="#fff" stroke="#1d2a44" stroke-width="8" stroke-linejoin="round">'+KidsGame.SHAPE_PATHS[c.sym]+'</g></svg>'}
+
+// ---------------- Round objects ----------------
+let items=[],toy=null,splats=[],tweens=[];
+function unit(){const n=Math.max(3,items.length);return Math.min(Math.max(1.75,72*S.unitsPerPx()),Math.max(72*S.unitsPerPx(),S.fitW(n,1.3)))}
+function potY(){return S.lane().bottom+0.7+unit()*0.5}
+function easelScale(){const L=S.lane(),top=potY()+unit()*0.6;return Math.max(0.5,Math.min(Math.max(1,unit()/1.3),(L.top-top-0.2)/3.3))}
+function placeEasel(){const L=S.lane(),s=easelScale();easel.scale.setScalar(s);easel.position.set((L.left+L.right)/2,L.top-2.1*s,-1)}
+function makePot(c){const g=new T.Group();
+  const pot=new T.Mesh(new T.CylinderGeometry(0.55,0.45,0.9,24),S.mat('#f4f1ea',true));pot.castShadow=true;g.add(pot);
+  const paint=new T.Mesh(new T.CylinderGeometry(0.5,0.5,0.08,24),S.mat(c.hex,true));paint.position.y=0.46;g.add(paint);
+  const drip=new T.Mesh(new T.SphereGeometry(0.15,10,8),S.mat(c.hex,true));drip.scale.set(1,1.6,0.6);drip.position.set(0.15,0.3,0.48);g.add(drip);
+  const label=new T.Mesh(new T.CircleGeometry(0.32,32),new T.MeshBasicMaterial({map:symFor(c)}));label.position.set(0,-0.05,0.52);g.add(label);
+  return g}
+function makeBalloon(c){const g=new T.Group();
+  const b=new T.Mesh(new T.SphereGeometry(0.6,24,18),new T.MeshPhongMaterial({color:c.hex,shininess:90,specular:'#888'}));b.scale.y=1.18;b.castShadow=true;g.add(b);
+  const knot=new T.Mesh(new T.ConeGeometry(0.1,0.15,8),S.mat(c.hex));knot.position.y=-0.75;knot.rotation.x=Math.PI;g.add(knot);
+  const str=new T.Mesh(new T.CylinderGeometry(0.012,0.012,1.4,4),S.mat('#7a7a7a'));str.position.y=-1.5;g.add(str);
+  const label=new T.Mesh(new T.CircleGeometry(0.3,32),new T.MeshBasicMaterial({map:symFor(c),transparent:true}));label.position.set(0,0.05,0.61);g.add(label);
+  return g}
+function makeToy(kind){let m;const white=new T.MeshPhongMaterial({color:'#ffffff',shininess:60,specular:'#444'});
+  if(kind==='balloon'){m=new T.Mesh(new T.SphereGeometry(0.8,24,18),white);m.scale.y=1.15}
+  else if(kind==='fish'){m=new T.Group();const b=new T.Mesh(new T.SphereGeometry(0.75,24,16),white);b.scale.set(1.3,0.9,0.6);m.add(b);const t=new T.Mesh(new T.ConeGeometry(0.5,0.7,16),white);t.rotation.z=Math.PI/2;t.position.x=-1.15;m.add(t);
+    const e=new T.Mesh(new T.SphereGeometry(0.12,10,8),S.mat('#1d2a44',true));e.position.set(0.55,0.2,0.4);m.add(e)}
+  else{m=KidsGame.shapeMesh(kind,'#ffffff',0.4);m.material=white;m.scale.setScalar(1.8)}
+  const g=new T.Group();g.add(m);g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.userData.mat=white;return g}
+function layout(){
+  while(deco.children.length)deco.remove(deco.children[0]);
+  const W=S.viewW/2+4,y0=-S.viewH/2+0.6;ground.position.y=y0;deco.position.y=y0;
+  for(let x=-W;x<W;x+=rand(4,7))tree(x,rand(-12,-8));
+  sunDisc.position.set(S.viewW/2-4,S.viewH/2-2.2,-14);
+  dot.position.set(S.lane().mascotX,y0,1.5);
+  placeEasel();
+  layoutItems();
+}
+S.onResize=layout;
+function layoutItems(){const n=items.length;if(!n)return;const u=unit(),xs=S.row(n,u),L=S.lane(),mid=(L.top+L.bottom)/2;
+  items.forEach((it,i)=>{if(it.kind==='pot'){it.home.set(xs[i],potY(),1.2)}else{it.home.set(xs[i],mid+u*0.3+(i%2?0.5:-0.3)*Math.min(1,u),0.5)}it.size=u;it.obj.scale.setScalar(it.appear?u:0.01)})}
+function startRound(r){
+  if(r.type==='paint'){toy=makeToy(r.toy);toy.position.set(0,0.6,0.1);easel.add(toy);easel.visible=true;
+    items=r.choices.map((c,i)=>{const o=makePot(c);S.scene.add(o);return{kind:'pot',c,obj:o,home:new T.Vector3(),ph:Math.random()*6,wob:0,glow:0,appear:0,delay:i*0.15}})}
+  else{easel.visible=false;
+    items=r.choices.map((c,i)=>{const o=makeBalloon(c);S.scene.add(o);return{kind:'balloon',c,obj:o,home:new T.Vector3(),ph:Math.random()*6,wob:0,glow:0,appear:0,delay:i*0.2}})}
+  layoutItems();placeEasel();
+}
+function instruct(r){
+  const name=K.phrase(r.target.id);
+  K.say(r.type==='paint'?'paintIt':'findBalloon',name);
+  G.card.innerHTML='<span class="ic">'+(r.type==='paint'?'🖌️':'🎈')+'</span>'+swatchSVG(r.target);
+}
+function tap(x,y,r){
+  if(r.busy)return;
+  const it=S.pick(x,y,items.filter(i=>!i.gone),i=>Math.max(60,i.size/S.unitsPerPx()*0.8));if(!it)return;
+  if(it.c!==r.target){it.wob=1;G.miss();return}
+  it.gone=true;r.busy=true;const at=S.screenOf(it.obj.position);
+  if(r.type==='paint'){
+    // a blob of paint flies from the pot to the toy, then the toy takes the colour
+    const blob=new T.Mesh(new T.SphereGeometry(0.35,14,10),S.mat(it.c.hex,true));S.scene.add(blob);const from=it.obj.position.clone().add(new T.Vector3(0,0.6,0)),to=new T.Vector3();toy.getWorldPosition(to);
+    K.sfx.tap();dotTarget=new T.Color(it.c.hex);
+    tweens.push({t:0,dur:0.6,step:k=>{blob.position.lerpVectors(from,to,k);blob.position.y+=Math.sin(k*Math.PI)*2.5},done:()=>{S.scene.remove(blob);K.sfx.pop();splash(to,it.c.hex);
+      const m=toy.userData.mat,c0=m.color.clone(),c1=new T.Color(it.c.hex);tweens.push({t:0,dur:0.5,step:k=>m.color.copy(c0).lerp(c1,k)});K.say('splash');const s=S.screenOf(to);G.win(s.x,s.y)}});
+  }else{K.sfx.pop();dotTarget=new T.Color(it.c.hex);it.fly=true;G.win(at.x,at.y)}
+}
+function splash(p,hex){const n=G.reduced()?4:12;for(let i=0;i<n;i++){const d=new T.Mesh(new T.SphereGeometry(rand(0.08,0.18),8,6),S.mat(hex));d.position.copy(p);const a=Math.random()*Math.PI*2;S.scene.add(d);splats.push({o:d,v:new T.Vector3(Math.cos(a)*rand(2,4),Math.sin(a)*rand(2,4)+1,rand(0,2)),t:0})}}
+function hint(r){const it=items.find(i=>i.c===r.target);if(it){it.glow=1;K.say(K.phrase('thisOne')+' '+K.phrase(r.target.id))}}
+function clear(){for(const it of items)S.scene.remove(it.obj);items=[];if(toy){easel.remove(toy);toy=null}tweens=[];for(const s of splats)S.scene.remove(s.o);splats=[]}
+
+// ---------------- Animation ----------------
+function update(dt,time,calm){
+  const u=dot.userData;dot.position.y=ground.position.y+Math.abs(Math.sin(G.talk*Math.PI*2))*0.35*calm;u.head.rotation.z=Math.sin(time*1.2)*0.06*calm;u.tail.rotation.z=0.5+Math.sin(time*1.5)*0.12*calm;
+  u.eyes.forEach((e,i)=>{e.position.z=(i?1:-1)*0.06+Math.sin(time*0.7+i*2)*0.04*calm});
+  dotMat.color.lerp(dotTarget,Math.min(1,dt*2));
+  for(const it of items){
+    if(it.delay>0){it.delay-=dt;continue}it.appear=1;
+    if(it.fly){it.obj.position.y+=dt*4;it.obj.scale.multiplyScalar(1-dt*0.8);continue}
+    it.obj.scale.setScalar(it.obj.scale.x+(it.size-it.obj.scale.x)*Math.min(1,dt*7));
+    const bob=it.kind==='balloon'?Math.sin(time*1.3+it.ph)*0.25:Math.sin(time*1.8+it.ph)*0.06;
+    it.obj.position.set(it.home.x+(it.kind==='balloon'?Math.sin(time*0.8+it.ph)*0.15*calm:0),it.home.y+bob*calm,it.home.z);
+    it.obj.rotation.y=Math.sin(time*0.9+it.ph)*0.25*calm;
+    if(it.wob>0){it.wob=Math.max(0,it.wob-dt*1.6);it.obj.rotation.z=Math.sin(it.wob*22)*0.25*it.wob}else it.obj.rotation.z=0;
+    if(it.glow>0){it.glow=Math.max(0,it.glow-dt*0.12);it.obj.position.y+=Math.abs(Math.sin(time*5))*0.35*it.glow*calm;it.obj.scale.multiplyScalar(1+0.08*it.glow*Math.sin(time*6))}
+  }
+  if(toy){toy.rotation.y=Math.sin(time*0.8)*0.35*calm;toy.position.y=0.6+Math.sin(time*1.5)*0.06*calm}
+  for(let i=tweens.length-1;i>=0;i--){const tw=tweens[i];tw.t+=dt;const k=Math.min(1,tw.t/tw.dur);tw.step(k);if(k>=1){tweens.splice(i,1);tw.done&&tw.done()}}
+  for(let i=splats.length-1;i>=0;i--){const s=splats[i];s.t+=dt;s.v.y-=9*dt;s.o.position.addScaledVector(s.v,dt);if(s.t>0.9){S.scene.remove(s.o);splats.splice(i,1)}}
+  S.camera.position.x=Math.sin(time*0.2)*0.15*calm;S.camera.lookAt(0,0,0);
+}
+G.begin();
+window.COLOURS_GAME={G,get items(){return items},S};// test hook
+</script>
+</body>
+</html>

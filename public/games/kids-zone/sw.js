@@ -1,11 +1,15 @@
 /* Kids Zone offline support. Caches the Kids Zone pages and the files they use from this
  * website, so the games keep working without internet after the first visit.
  * It never contacts any other site. Bump VERSION when a game changes. */
-const VERSION = 'kids-zone-v1';
+const VERSION = 'kids-zone-v2';
 const FILES = [
   '/games/kids-zone',
   '/games/kids-zone/kids.js',
+  '/games/kids-zone/kids-game.js',
   '/games/kids-zone/bubblo',
+  '/games/kids-zone/shapes',
+  '/games/kids-zone/colours',
+  '/games/kids-zone/letters',
   '/games/lib/three/three.min.js',
   '/games/lib/fonts/fonts.css',
   '/games/lib/fonts/inter-latin-400-normal.woff2',
