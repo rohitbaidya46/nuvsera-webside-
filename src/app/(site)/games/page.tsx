@@ -3,6 +3,7 @@ import { CategoryChips } from "@/components/games/CategoryChips";
 import { GameRow } from "@/components/games/GameRow";
 import { GameSearchBox } from "@/components/games/GameSearchBox";
 import { HeroCarousel } from "@/components/games/HeroCarousel";
+import { KidsZoneSection } from "@/components/games/KidsZoneSection";
 import { RecentlyPlayed } from "@/components/games/RecentlyPlayed";
 import { FaqList } from "@/components/site/FaqList";
 import { JsonLd } from "@/components/site/JsonLd";
@@ -22,6 +23,7 @@ const FAQS = [
   { question: "Are the games free?", answer: "Yes. Every game on Nuvsera Games is free to play. Some games show short ads, which pay for the site. There is nothing to buy, and no betting or prizes." },
   { question: "Can I play on my phone or tablet?", answer: "Yes. Games with the Mobile badge work on phones and tablets as well as computers. Some games play best with the device turned sideways." },
   { question: "Do I need to download anything or make an account?", answer: "No. Games run in your browser. An account is never needed to play." },
+  { question: "Is there a safe area for young children?", answer: "Yes. The Kids Zone has four free learning games for ages 3 to 6: counting, shapes, colours and first letters. It has no ads, purchases, chat or logins, collects no data, and a parent gate protects the settings." },
   { question: "How do I play with friends?", answer: "Look for the 2 Player and Multiplayer categories. Our own games NEON RUSH and INDIAN FIRE let two people share one screen, or play online together with a room code." },
 ];
 
@@ -62,6 +64,7 @@ export default async function GamesHomePage() {
         <RecentlyPlayed />
 
         <GameRow id="originals-heading" title="Nuvsera Originals" intro="Made by our own team. Play alone, with a friend on one screen, or online." games={home.originals} />
+        <KidsZoneSection />
         {showRankings && (
           <>
             <GameRow id="new-heading" title="New games" games={home.newest} />
