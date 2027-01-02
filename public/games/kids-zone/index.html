@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Kids Zone · Nuvsera Technology Games</title>
+<meta name="description" content="The Nuvsera Kids Zone: free, safe 3D learning games for ages 3 to 6. No reading needed, no ads, no purchases, no chat, no logins and no data collection. A parent gate protects the settings.">
+<link rel="canonical" href="/games/kids-zone">
+<meta name="theme-color" content="#8fd8ff">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/games/lib/fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0;font-family:Inter,system-ui,sans-serif;color:#1d2a44;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{background:linear-gradient(#8fd8ff 0%,#c9efff 55%,#ffeef5 100%);min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+h1{justify-self:center;margin:0;background:#fff;border-radius:28px;padding:10px 28px;font:900 clamp(28px,6vw,52px) "Chakra Petch",Inter,sans-serif;color:#2f6fe0;box-shadow:0 8px 24px rgba(0,0,0,.12);text-align:center}
+h1 small{display:block;font:600 14px Inter,sans-serif;color:#4b5a75}
+main{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-content:center;padding:24px 0}
+.game{width:min(250px,42vw,38vh);min-width:150px;aspect-ratio:1;border-radius:36px;background:#fff;box-shadow:0 8px 0 rgba(0,0,0,.1),0 16px 30px rgba(0,0,0,.15);display:grid;place-items:center;text-decoration:none;color:#1d2a44;position:relative;transition:transform .12s}
+.game:active{transform:scale(.95)}
+.game .pic{font-size:min(100px,17vw,15vh);line-height:1}
+@media (max-height:520px){.game{padding-bottom:46px}.game .name{display:none}.game .play{width:56px;height:56px;font-size:26px;right:10px;bottom:10px}.game .tag{display:none}h1{padding:6px 22px}main{padding:12px 0}footer{font-size:11px}}
+.game .play{position:absolute;right:14px;bottom:14px;width:64px;height:64px;border-radius:50%;background:#4cd07d;color:#fff;display:grid;place-items:center;font-size:30px}
+.game .name{position:absolute;left:0;right:0;top:14px;text-align:center;font:700 16px Inter,sans-serif;color:#4b5a75}
+.game .tag{position:absolute;left:16px;bottom:22px;font:800 20px "Chakra Petch",Inter,sans-serif;color:#4b5a75}
+footer{text-align:center;color:#4b5a75;font-size:13px;max-width:640px;justify-self:center}
+</style>
+</head>
+<body>
+<h1>Kids Zone<small>Games for ages 3–6</small></h1>
+<main>
+  <a class="game" href="/games/kids-zone/bubblo" data-kz-allowed="1" aria-label="Bubblo's Bubble Zoo: count and pop bubbles">
+    <span class="name">Bubblo's Bubble Zoo</span><span class="pic" aria-hidden="true">🐳</span><span class="tag" aria-hidden="true">1 2 3</span><span class="play" aria-hidden="true">▶</span>
+  </a>
+  <a class="game" href="/games/kids-zone/shapes" data-kz-allowed="1" aria-label="Pip's Shape Garden: find the shape that fits">
+    <span class="name">Pip's Shape Garden</span><span class="pic" aria-hidden="true">🦔</span><span class="tag" aria-hidden="true">🔺🟦⭐</span><span class="play" aria-hidden="true">▶</span>
+  </a>
+  <a class="game" href="/games/kids-zone/colours" data-kz-allowed="1" aria-label="Dot's Colour Splash: paint with colours">
+    <span class="name">Dot's Colour Splash</span><span class="pic" aria-hidden="true">🦎</span><span class="tag" aria-hidden="true">🎨🎈</span><span class="play" aria-hidden="true">▶</span>
+  </a>
+  <a class="game" href="/games/kids-zone/letters" data-kz-allowed="1" aria-label="Lumo's Letter Lanterns: find the letters">
+    <span class="name">Lumo's Letter Lanterns</span><span class="pic" aria-hidden="true">🏮</span><span class="tag" aria-hidden="true">A अ অ</span><span class="play" aria-hidden="true">▶</span>
+  </a>
+</main>
+<footer>For grown-ups: every Kids Zone game is free, with no ads, purchases, chat, logins, trackers or data collection. Stars are saved only on this device. Hold the lock button for 3 seconds for settings, break reminders and the way out.</footer>
+<script src="/games/kids-zone/kids.js"></script>
+<script>
+Kids.init({ game: 'hub', title: 'The Kids Zone', mascot: '🐳' });
+// Sound needs a first tap; say hello then.
+document.addEventListener('pointerdown', function once() { document.removeEventListener('pointerdown', once); Kids.audio(); Kids.say('tapPlay'); }, { once: true });
+</script>
+</body>
+</html>

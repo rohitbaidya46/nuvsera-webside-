@@ -148,6 +148,31 @@ export const ORIGINALS: GameSeed[] = [
     tags: ["fps", "first person", "city", "bots", "team deathmatch", "online"],
     releasedAt: "2027-01-01",
   },
+  {
+    slug: "kids-zone",
+    title: "Kids Zone",
+    description:
+      "Four free 3D learning games for ages 3 to 6. Bubblo's Bubble Zoo: pop bubbles and count sea friends with Bubblo the whale. Pip's Shape Garden: find the shape that fits the hole. Dot's Colour Splash: paint with Dot the chameleon. Lumo's Letter Lanterns: light the lantern with the right letter, in English, Hindi or Bengali. No reading needed: every step is spoken and shown with big pictures. There are no ads, purchases, chat or logins, and no data is collected.",
+    instructions:
+      "Pick a game, then tap the green play button. The friendly guide says what to do and the card at the top shows it with a picture. Tap the right bubble, shape, paint pot or lantern. There is no losing and no timer; after two tries the right answer glows. Every level ends with a star. Each colour always has its own shape, so colourblind children can play too. Grown-ups: hold the lock button for 3 seconds for sound, music, language, a break reminder, reduced motion and resetting stars.",
+    controls: [
+      { keys: "Tap / click", action: "Choose a bubble, shape, paint pot or lantern" },
+      { keys: "🔊 button", action: "Hear the instruction again" },
+      { keys: "🏠 button", action: "Back to the level map" },
+      { keys: "Hold 🔒 for 3 s", action: "Parent settings (with a maths question)" },
+    ],
+    developer: "Nuvsera Technology",
+    category: "kids",
+    categories: ["kids", "puzzle", "3d"],
+    playUrl: "/games/kids-zone",
+    thumbnailUrl: "/images/games/kids-zone.jpg",
+    mobile: true,
+    orientation: "ANY",
+    featured: true,
+    featuredRank: 5,
+    tags: ["kids", "counting", "shapes", "colours", "letters", "hindi", "bengali", "learning", "preschool", "no ads"],
+    releasedAt: "2027-01-02",
+  },
 ];
 
 /** Placeholder entries (invented titles, no real game). Local development only. */

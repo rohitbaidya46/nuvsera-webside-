@@ -42,6 +42,15 @@ export const GAMES = [
     text: "An early look at the RCM shooter we are building in Unreal Engine 5. Sprint, slide and mantle down a city street, aim down sights and control the recoil of the Corvex AR-7.",
     modes: ["Practice range with targets at 10 to 75 m", "Bot Skirmish: waves of bots that shoot back", "Online Team Deathmatch for up to 8 with a room code"],
   },
+  {
+    slug: "kids-zone",
+    title: "Kids Zone",
+    name: "Kids Zone",
+    genre: "Four learning games for ages 3 to 6",
+    image: "/images/games/kids-zone.jpg",
+    text: "A safe corner of our games for young children: count with Bubblo the whale, match shapes with Pip the hedgehog, paint with Dot the chameleon and find letters with Lumo the firefly. Everything is spoken in English, Hindi or Bengali, so no reading is needed.",
+    modes: ["Numbers, shapes, colours and first letters", "No ads, purchases, chat or data collection", "One-finger play on phones and tablets"],
+  },
 ] as const;
 
 const MODE_ICONS = [Gamepad2, Users, Wifi];

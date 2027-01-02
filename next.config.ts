@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
-const GAME_SLUGS = ["neon-rush", "indian-fire", "ridge-rush", "rcm"];
+const GAME_SLUGS = ["neon-rush", "indian-fire", "ridge-rush", "rcm", "kids-zone"];
+// Games inside the Kids Zone, served at /games/kids-zone/<game>.
+const KIDS_GAMES = ["bubblo", "shapes", "colours", "letters"];
 
 const nextConfig: NextConfig = {
   // NEXT_OUTPUT=standalone is set by the Dockerfile; Vercel uses its own output.
@@ -17,7 +19,10 @@ const nextConfig: NextConfig = {
   },
   // The browser games are static pages in public/games/<slug>/index.html; serve them at /games/<slug>.
   async rewrites() {
-    return GAME_SLUGS.map((slug) => ({ source: `/games/${slug}`, destination: `/games/${slug}/index.html` }));
+    return [
+      ...GAME_SLUGS.map((slug) => ({ source: `/games/${slug}`, destination: `/games/${slug}/index.html` })),
+      ...KIDS_GAMES.map((g) => ({ source: `/games/kids-zone/${g}`, destination: `/games/kids-zone/${g}/index.html` })),
+    ];
   },
   async headers() {
     // CSP and the main security headers are set per request in src/middleware.ts.
@@ -51,6 +56,8 @@ const nextConfig: NextConfig = {
           ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]),
         ],
       })),
+      // The Kids Zone offline worker lives in /games/kids-zone/ and controls /games/kids-zone and its games.
+      { source: "/games/kids-zone/sw.js", headers: [{ key: "Service-Worker-Allowed", value: "/games/kids-zone" }, { key: "Cache-Control", value: "no-cache" }] },
       {
         source: "/media/:path*",
         headers: [
