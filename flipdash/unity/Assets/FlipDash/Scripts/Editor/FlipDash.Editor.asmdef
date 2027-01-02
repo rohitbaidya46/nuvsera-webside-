@@ -1,0 +1,19 @@
+{
+    "name": "FlipDash.Editor",
+    "rootNamespace": "FlipDash.EditorTools",
+    "references": [
+        "FlipDash.Core",
+        "FlipDash.Game"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
