@@ -18,6 +18,9 @@ class LudoApp extends StatelessWidget {
 
   static ThemeData _theme(Brightness b) => ThemeData(
     useMaterial3: true,
+    // Our bundled fonts: Latin first, then Hindi and Bengali script.
+    fontFamily: 'NotoSans',
+    fontFamilyFallback: const ['NotoSansDevanagari', 'NotoSansBengali'],
     colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6C3CE0), brightness: b),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(

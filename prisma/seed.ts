@@ -217,7 +217,8 @@ async function seedGames() {
     const data = {
       title: g.title, description: g.description, instructions: g.instructions ?? null, controls: g.controls ?? undefined,
       developer: g.developer, source, externalId: source === "SAMPLE" ? g.slug : null, playUrl: g.playUrl ?? null,
-      thumbnailUrl: g.thumbnailUrl ?? null, mobile: g.mobile, orientation: g.orientation ?? "ANY", status: "PUBLISHED" as const,
+      thumbnailUrl: g.thumbnailUrl ?? null, mobile: g.mobile, orientation: g.orientation ?? "ANY",
+      width: g.width ?? null, height: g.height ?? null, status: "PUBLISHED" as const,
       featured: !!g.featured, featuredRank: g.featuredRank ?? 0, trending: !!g.trending, tags: g.tags ?? [],
       releasedAt: new Date(g.releasedAt), primaryCategoryId: catIds.get(g.category) ?? null,
       ...(source === "SAMPLE" ? { playCount: g.plays ?? 0, likeCount: g.likes ?? 0, dislikeCount: g.dislikes ?? 0 } : {}),

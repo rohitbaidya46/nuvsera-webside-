@@ -114,7 +114,8 @@ class L10nEn extends L10n {
   String get exactHome => 'Exact roll to reach home';
 
   @override
-  String get rollForTeammate => 'When your tokens are home, roll for your teammate';
+  String get rollForTeammate =>
+      'When your tokens are home, roll for your teammate';
 
   @override
   String get turnTimer => 'Turn timer';
@@ -214,7 +215,8 @@ class L10nEn extends L10n {
   String get colorblindShapes => 'Shapes on tokens (colourblind friendly)';
 
   @override
-  String get autoMoveSingle => 'Move automatically when only one move is possible';
+  String get autoMoveSingle =>
+      'Move automatically when only one move is possible';
 
   @override
   String get boardTheme => 'Board theme';
@@ -265,7 +267,8 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get noRealMoney => 'No real money, no betting, no cash prizes. Coins are for fun only.';
+  String get noRealMoney =>
+      'No real money, no betting, no cash prizes. Coins are for fun only.';
 
   @override
   String get help1 =>
@@ -276,7 +279,8 @@ class L10nEn extends L10n {
       'Land on an opponent to send it back to its base. Stars and start squares are safe: nobody can be cut there.';
 
   @override
-  String get help3 => 'A 6, a cut or a token reaching home gives you another roll. Three 6s in a row lose the turn.';
+  String get help3 =>
+      'A 6, a cut or a token reaching home gives you another roll. Three 6s in a row lose the turn.';
 
   @override
   String get help4 =>

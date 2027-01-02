@@ -51,6 +51,15 @@ export const GAMES = [
     text: "A safe corner of our games for young children: count with Bubblo the whale, match shapes with Pip the hedgehog, paint with Dot the chameleon and find letters with Lumo the firefly. Everything is spoken in English, Hindi or Bengali, so no reading is needed.",
     modes: ["Numbers, shapes, colours and first letters", "No ads, purchases, chat or data collection", "One-finger play on phones and tablets"],
   },
+  {
+    slug: "ludo",
+    title: "LUDO YAAR",
+    name: "Ludo Yaar",
+    genre: "Classic board game · 2 vs 2 teams",
+    image: "/images/games/ludo.jpg",
+    text: "Roll the dice, race your four tokens home and cut your rivals on the way. Team up 2 vs 2, play the computer on three levels, or pass one phone around. No real money, no betting.",
+    modes: ["vs Computer: Easy, Medium or Hard", "2 vs 2 teams and Pass & Play for up to 4", "Quick Ludo and a 10-minute Timer mode"],
+  },
 ] as const;
 
 const MODE_ICONS = [Gamepad2, Users, Wifi];

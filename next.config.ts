@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const GAME_SLUGS = ["neon-rush", "indian-fire", "ridge-rush", "rcm", "kids-zone"];
+const GAME_SLUGS = ["neon-rush", "indian-fire", "ridge-rush", "rcm", "kids-zone", "ludo"];
 // Games inside the Kids Zone, served at /games/kids-zone/<game>.
 const KIDS_GAMES = ["bubblo", "shapes", "colours", "letters"];
 
@@ -41,14 +41,17 @@ const nextConfig: NextConfig = {
       "base-uri 'self'",
       "object-src 'none'",
     ].join("; ");
+    // Ludo is a Flutter web build: its renderer (CanvasKit) is WebAssembly, which needs 'wasm-unsafe-eval'.
+    // That allows compiling WebAssembly only, not eval() of JavaScript. Everything still comes from 'self'.
+    const ludoCsp = gameCsp.replace("script-src 'self' 'unsafe-inline'", "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'");
     // Only the static game files: the portal pages (/games, /games/category/…, /games/<category>/<slug>) are Next.js
     // pages and keep the per-request nonce CSP from the middleware.
-    const staticGames = `:dir(${[...GAME_SLUGS, "lib"].join("|")})`;
+    const staticGames = `:dir(${[...GAME_SLUGS.filter((g) => g !== "ludo"), "lib"].join("|")})`;
     return [
-      ...[`/games/${staticGames}`, `/games/${staticGames}/:path*`].map((source) => ({
+      ...[`/games/${staticGames}`, `/games/${staticGames}/:path*`, "/games/ludo", "/games/ludo/:path*"].map((source) => ({
         source,
         headers: [
-          { key: "Content-Security-Policy", value: gameCsp },
+          { key: "Content-Security-Policy", value: source.startsWith("/games/ludo") ? ludoCsp : gameCsp },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

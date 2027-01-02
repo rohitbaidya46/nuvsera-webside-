@@ -18,6 +18,9 @@ export type GameSeed = {
   thumbnailUrl?: string;
   mobile: boolean;
   orientation?: "ANY" | "LANDSCAPE" | "PORTRAIT";
+  /** The play frame's shape (only the ratio matters). Leave out for 16:9. */
+  width?: number;
+  height?: number;
   featured?: boolean;
   featuredRank?: number;
   trending?: boolean;
@@ -171,6 +174,33 @@ export const ORIGINALS: GameSeed[] = [
     featured: true,
     featuredRank: 5,
     tags: ["kids", "counting", "shapes", "colours", "letters", "hindi", "bengali", "learning", "preschool", "no ads"],
+    releasedAt: "2027-01-02",
+  },
+  {
+    slug: "ludo",
+    title: "Ludo Yaar",
+    description:
+      "Free Ludo in your browser, made by Nuvsera. Play against the computer on Easy, Medium or Hard, pass one phone around for up to 4 people, or team up in 2 vs 2: Red and Yellow against Green and Blue, where teammates can't cut each other and the team wins when all 8 tokens are home. Also Quick Ludo with 2 tokens each and a 10-minute Timer mode. Choose the house rules, 5 board themes and English, Hindi or Bengali. No real money, no betting, nothing to buy.",
+    instructions:
+      "Tap the dice on your turn. A 6 brings a token out of its base. Tap a glowing token to move it all the way round the board and up your coloured path to the centre. Land on an opponent to send it back to base; stars and start squares are safe. A 6, a cut or a token reaching home gives you another roll, but three 6s in a row lose the turn. The first player with all 4 tokens home wins (in 2 vs 2, the first team with all 8). Every roll comes from a secure random generator.",
+    controls: [
+      { keys: "Tap / click the dice", action: "Roll" },
+      { keys: "Tap / click a glowing token", action: "Move it" },
+      { keys: "Pause button", action: "Resume, restart or quit" },
+    ],
+    developer: "Nuvsera Technology",
+    category: "strategy",
+    categories: ["strategy", "2-player", "casual"],
+    playUrl: "/games/ludo",
+    thumbnailUrl: "/images/games/ludo.jpg",
+    mobile: true,
+    orientation: "PORTRAIT",
+    // A tall frame: the board sits between the player panels.
+    width: 720,
+    height: 1280,
+    featured: true,
+    featuredRank: 6,
+    tags: ["ludo", "board game", "dice", "2 vs 2", "teams", "vs computer", "pass and play", "hindi", "bengali"],
     releasedAt: "2027-01-02",
   },
 ];
