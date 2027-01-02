@@ -88,7 +88,7 @@ export function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/((?!_next/static|_next/image|favicon.ico|icon.svg|media/|games/lib/|games/neon-rush|games/indian-fire|games/ridge-rush|games/rcm|games/kids-zone).*)",
+      source: "/((?!_next/static|_next/image|favicon.ico|icon.svg|media/|games/lib/|games/neon-rush|games/indian-fire|games/ridge-rush|games/rcm|games/kids-zone|games/ludo).*)",
       missing: [{ type: "header", key: "next-router-prefetch" }],
     },
   ],
