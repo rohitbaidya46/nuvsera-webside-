@@ -1,0 +1,154 @@
+{
+  "@@locale": "en",
+  "appTitle": "Ludo Yaar",
+  "tagline": "Play Ludo with friends. Free, no real money.",
+  "playOnline": "Play Online",
+  "playWithFriends": "Play with Friends",
+  "teamMode": "2 vs 2",
+  "vsComputer": "vs Computer",
+  "passAndPlay": "Pass & Play",
+  "store": "Store",
+  "leaderboard": "Leaderboard",
+  "profile": "Profile",
+  "settings": "Settings",
+  "helpRules": "Help & Rules",
+  "comingSoon": "Coming soon",
+  "startGame": "Start game",
+  "mode": "Mode",
+  "mode1v1": "1 vs 1",
+  "mode3p": "3 players",
+  "mode4p": "4 players",
+  "mode2v2": "2 vs 2 teams",
+  "modeQuick": "Quick Ludo",
+  "modeTimer": "Timer (10 min)",
+  "players": "Players",
+  "you": "You",
+  "computer": "Computer",
+  "person": "Person",
+  "easy": "Easy",
+  "medium": "Medium",
+  "hard": "Hard",
+  "playerN": "Player {n}",
+  "@playerN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rules": "Rules",
+  "openOn16": "Open tokens with 1 or 6",
+  "blockades": "Blockades (2 tokens block the way)",
+  "threeSixes": "Three 6s in a row lose the turn",
+  "exactHome": "Exact roll to reach home",
+  "rollForTeammate": "When your tokens are home, roll for your teammate",
+  "turnTimer": "Turn timer",
+  "off": "Off",
+  "on": "On",
+  "seconds": "{n} s",
+  "@seconds": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "tapToRoll": "Tap the dice",
+  "pickToken": "Tap a token to move",
+  "yourTurn": "Your turn",
+  "turnOf": "{name}'s turn",
+  "@turnOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noMoves": "No moves",
+  "threeSixesLost": "Three 6s! Turn lost",
+  "cutMessage": "{name} cut {victim}!",
+  "@cutMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "victim": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMessage": "Token home!",
+  "auto": "Auto",
+  "gameOver": "Game over",
+  "winner": "{name} wins!",
+  "@winner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamWins": "{team} win!",
+  "@teamWins": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "teamRedYellow": "Red & Yellow",
+  "teamGreenBlue": "Green & Blue",
+  "draw": "It's a draw!",
+  "rematch": "Rematch",
+  "menuHome": "Home",
+  "pause": "Paused",
+  "resume": "Resume",
+  "restart": "Restart",
+  "quit": "Quit",
+  "sound": "Sound",
+  "vibration": "Vibration",
+  "darkMode": "Dark mode",
+  "colorblindShapes": "Shapes on tokens (colourblind friendly)",
+  "autoMoveSingle": "Move automatically when only one move is possible",
+  "boardTheme": "Board theme",
+  "language": "Language",
+  "themeClassic": "Classic",
+  "themeRoyalGold": "Royal Gold",
+  "themeNeonNight": "Neon Night",
+  "themeWooden": "Wooden",
+  "themeRangoli": "Indian Rangoli",
+  "red": "Red",
+  "green": "Green",
+  "yellow": "Yellow",
+  "blue": "Blue",
+  "points": "{n} pts",
+  "@points": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLeft": "Time left {time}",
+  "@timeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "place": "#{n}",
+  "@place": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noRealMoney": "No real money, no betting, no cash prizes. Coins are for fun only.",
+  "help1": "Roll a 6 to bring a token out of its base. Move your tokens all the way round the board and up your coloured path to home.",
+  "help2": "Land on an opponent to send it back to its base. Stars and start squares are safe: nobody can be cut there.",
+  "help3": "A 6, a cut or a token reaching home gives you another roll. Three 6s in a row lose the turn.",
+  "help4": "2 vs 2: Red and Yellow play against Green and Blue. Teammates cannot cut each other. Your team wins when all 8 tokens are home.",
+  "help5": "Every dice roll comes from a secure random generator. Nobody, not even us, can choose the numbers."
+}

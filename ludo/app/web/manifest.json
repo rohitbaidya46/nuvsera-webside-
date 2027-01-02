@@ -1,0 +1,35 @@
+{
+    "name": "Ludo Yaar",
+    "short_name": "Ludo Yaar",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#14122B",
+    "theme_color": "#14122B",
+    "description": "Free Ludo by Nuvsera Technology. No real money, no betting.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
